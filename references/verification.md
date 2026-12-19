@@ -36,13 +36,10 @@ build before calling a concurrency change done.
 
 ## Before the First Run
 
-Prove the run cannot touch real data: the development identity is active,
-every store root resolved to a development or temporary location, and no
-shared suite, App Group, keychain query, synced folder, or external
-account (Calendar, Reminders, a server) points at the user's real data
-([Existing app](existing-app.md#take-over-safe-baseline)). If one cannot be
-redirected, verify that path by reading and testing the code, not by
-running the app.
+Prove the run cannot touch real data: the identities, write paths, and
+isolation checks in [Existing app](existing-app.md#take-over-safe-baseline)
+apply to every app, new ones included. If a path cannot be redirected,
+verify it by reading and testing the code, not by running the app.
 
 ## Snapshot Mode
 

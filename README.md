@@ -17,7 +17,7 @@ Claude Code loads the skill when a task calls for it, and you can also run `/nat
 ## What it helps with
 
 - **Start a new app** ("Build a menu bar app that shows CPU usage"): pins down the purpose, main actions, and states first, picks the form (menu bar, window, or widget), and checks capabilities and sandboxing. Then it sets up the project and gets one core flow working.
-- **Take over an app** ("Help me make sense of this Mac project"): gets it building, finds everywhere it writes data, and keeps the dev build away from real data. Then it writes a project map you can read, `docs/ARCHITECTURE.md`.
+- **Take over an app** ("Help me make sense of this Mac project"): before running anything, finds everywhere it writes data and makes sure dev builds and tests can't touch real data. Then it gives you a project map you can read and a list of the risks it found, and saves the map into the project's docs only once you agree.
 - **Add a feature** ("Add a menu bar item", "Add a desktop widget"): builds small changes directly and plans larger ones first, listing the entry points, data, and invariants they touch.
 - **Change requirements** ("Change the data model for history"): traces every affected screen, stored data, and setting, writes the migration, and tests upgrading from the last public release.
 - **Use Apple frameworks** ("Sync with Reminders", "Add a Shortcuts action"): checks accounts, sandboxing, permission prompts, and what happens when access is denied, before writing code.

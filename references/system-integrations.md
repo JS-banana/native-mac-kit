@@ -40,8 +40,9 @@ item or a widget and no window has appeared yet.
 ## Preferences and Secrets
 
 - `@AppStorage` for simple values read in views; Defaults (sindresorhus)
-  for typed keys that model code or several processes read. Migrations and
-  versions: [Data](data.md#versions-and-migrations).
+  for typed keys that model code reads. Sharing with extensions:
+  [Data](data.md#choose-the-store); migrations and versions:
+  [Data](data.md#versions-and-migrations).
 - Secrets go in the Keychain, never in defaults or files. macOS has two
   keychain models: the file-based keychain, whose items carry an access
   list tied to the creating app's code requirement, and the data

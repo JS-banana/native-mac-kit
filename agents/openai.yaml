@@ -1,7 +1,7 @@
 interface:
   display_name: "Native Mac App"
   short_description: "Structure, verify, sign, and ship native macOS apps"
-  default_prompt: "Use $native-mac-app to set up this macOS app's structure, verification, and release path."
+  default_prompt: "Use $native-mac-app to build, take over, change, or ship this macOS app."
 
 policy:
   allow_implicit_invocation: true

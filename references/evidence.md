@@ -36,6 +36,11 @@ Xcode skills, AvdLee, Dimillian, twostraws, bama.
 | Architecture map with flows, state owners, stores, invariants | tinycast `docs/architecture.md` and feature docs with Invariants; NetNewsWire `Technotes/` | Shared 2 + Constraint (owner-readable, owner's language) |
 | Change tiers and a short plan for complex changes | tinycast `migrations.md` and per-feature docs; derived from the risks in Data and Distribution | Constraint |
 | Same-kind surfaces changed together | design-taste working method; general practice | Inference |
+| Identity table per scheme; build only a development identity locally, then unregister it | tinycast `docs/development.md` (the dev channel keys every persisted thing, URL scheme, login item, and grant to its own bundle id); `RegisterWithLaunchServices` observed in an `xcodebuild` log; a takeover trial found a shared scheme whose Run used the installed identity | Single + Observed; Inference for the interference |
+| Hosted tests: detect the test session, give each test its own defaults suite and temporary directory, stub external services | tinycast `TinycastApp.swift` (`XCTestConfigurationFilePath` starts a bare `NSApplication`) and `docs/testing.md` Isolation (`ScratchDefaults`, `ScratchDirectory`); NetNewsWire `RSCore/Platform.swift` `isRunningUnitTests`; a takeover trial met a variable set by every test action instead | Shared 2 |
+| A saved check report tied to its sources may replace a rerun | takeover trial: a report with per-file hashes matched the current sources | Constraint |
+| Inspect the installed copy: version, `DTXcode` and `DTSDKName`, each nested bundle's requirement and entitlements | `PlistBuddy`, `codesign -d -r-`, `codesign -d --entitlements -` run on an installed app and its `PlugIns` and `Helpers`; the trial found the release built with an older Xcode than local; `lsregister -u` removed both the app and its extension from `lsregister -dump` | Observed |
+| Map placed in the project's existing docs; gap list ranked by harm, then debts; both given in the reply before anything is written | tinycast AGENTS.md "Read it before you" table pointing at its docs; two takeover trials (existing docs covered most of the map) | Single + Constraint |
 
 ## Project and Code
 
@@ -85,6 +90,9 @@ Xcode skills, AvdLee, Dimillian, twostraws, bama.
 | Core Data and Realm absent | grep across 13 apps | Observed |
 | `os.Logger` with subsystem and categories | NetNewsWire, CodeEdit, Ice, MeetingBar, DockDoor, macshot, tinycast | Shared 7 |
 | Security-scoped bookmarks and the read-write user-selected entitlement for user-chosen folders in the sandbox | Apple App Sandbox file access documentation; Xcode template grants read-only | Apple + Observed |
+| Existing Core Data store: read model versions, migration options, and history; back up with `replacePersistentStore` | macOS 27.3 SDK `NSPersistentStoreCoordinator.h` (`replacePersistentStoreAtURL:` honors SQLite locks and journals; the remote change notification covers other processes' writes) and `CoreDataErrors.h` (`NSPersistentStoreIncompatibleVersionHashError`); the Swift call typechecks with `swiftc -swift-version 6` | Apple; Observed |
+| Several writers by design are recorded, not collapsed | takeover trial (an extension writing under a file lock, merged through persistent history) | Constraint |
+| A sandboxed extension reads shared preferences only through an App Group suite | Apple, "Configuring app groups" | Apple |
 
 ## Windows
 
@@ -185,6 +193,7 @@ Xcode skills, AvdLee, Dimillian, twostraws, bama.
 | Rule | Basis | Strength |
 |---|---|---|
 | Apple skills ship with Xcode 27; export command | WWDC26 "What's new in SwiftUI" (via review); `xcrun agent skills export --help` in Xcode 27.3 | Apple; Observed |
+| Apple's export includes `app-intents-specialist`, `building-document-based-swiftui-applications`, and `xctrace` | `xcrun agent skills export` output, Xcode 27.3 | Observed; **dated** |
 | `xcrun mcpbridge` needs Xcode with the project open; `xcrun mcp-server` adds a headless preview with admin-approved setup | Apple "Giving external agents access to Xcode"; `xcrun mcp-server --help` in Xcode 27.3 | Apple; Observed |
 | Snapshot mode with fixture store, light and dark, `screencapture -l` | bama `new-mac-app/template/.../Snapshot.swift` | Single + skill |
 | swift-snapshot-testing limits on macOS | its source (`#if os(iOS) || os(tvOS)` for SwiftUI), issues #305, #428 | Source |

@@ -1,17 +1,12 @@
 ---
 name: native-mac-app
 description: >
-  Plan, build, change, verify, and ship native macOS apps in Swift,
-  SwiftUI, and AppKit, from a new app's first design to late requirement
-  changes in an app someone already uses: project structure, state and
-  concurrency, data and migrations, windows, menu bar items, settings,
-  desktop widgets, Apple frameworks (Calendar, Reminders, notifications,
-  Shortcuts), permissions, offscreen UI checks, signing without a paid
-  developer account, Sparkle updates, and GitHub releases. Use when
-  creating, taking over, or changing a Mac app, e.g. "做个菜单栏小工具",
-  "接手这个 Mac 项目", "加桌面小组件", "改历史记录的数据结构",
-  "应用有点卡", "怎么签名发布". Not for iOS-only apps, Electron or
-  Tauri, or visual taste alone (design-taste).
+  Build, take over, change, and ship native macOS apps (Swift, SwiftUI,
+  AppKit): project setup, menu bar items, windows, widgets, stored data and
+  migrations, Apple frameworks and permissions, signing, Sparkle updates,
+  and releases. Use for Mac app work such as "做个菜单栏小工具", "接手这个
+  Mac 项目", "加桌面小组件", "改数据结构", "怎么签名发布". Not for iOS-only,
+  Electron, or Tauri apps, or SwiftUI idioms and visual design alone.
 license: MIT
 ---
 
@@ -28,10 +23,13 @@ and release, including without the paid Apple Developer Program.
 
 Load these when installed instead of restating them:
 
-- **SwiftUI idioms and performance**: Apple's `swiftui-specialist`, shipped
-  with Xcode 27. Export Apple's skills with
+- **Apple's Xcode skills**, shipped with Xcode 27: `swiftui-specialist` for
+  SwiftUI idioms and performance, `app-intents-specialist` for App Intents
+  and Shortcuts, `building-document-based-swiftui-applications` for
+  document apps, and `xctrace` for performance traces. Export them with
   `xcrun agent skills export --output-dir <skills dir> --replace-existing`
-  and again after each Xcode update; fall back to AvdLee's SwiftUI skill.
+  and again after each Xcode update. Without Xcode 27, use AvdLee's SwiftUI
+  skill for SwiftUI.
 - **Swift concurrency**: AvdLee's Swift Concurrency skill.
 - **Visual quality** (spacing values, hierarchy, themes, motion, reviews):
   design-taste. This skill owns native behavior and engineering; that one
@@ -56,8 +54,8 @@ release depends on them.
 | Situation | Path | Read |
 |---|---|---|
 | A new app | Shape the product, choose surfaces and capabilities, set up the project, ship one working flow, then widen | [New app](references/new-app.md) |
-| An existing app, especially one the owner cannot read | Establish a safe baseline and a project map before changing anything | [Existing app](references/existing-app.md) |
-| A feature or fix in an app | Classify the change, then follow its tier below | [Existing app](references/existing-app.md#classify-the-change) |
+| An existing app, especially one the owner cannot read | Establish a safe baseline, a project map, and a gap list before changing anything | [Existing app](references/existing-app.md) |
+| A feature or fix in an app | Classify the change, then follow its tier | [Change tiers](#change-tiers) |
 | A new surface in an app (menu bar item, widget, helper, settings) | Surface checklist, then the topic reference | [Existing app](references/existing-app.md#add-a-surface), plus the topic |
 | A late requirement change | Impact analysis across surfaces, stored data, settings, and docs | [Existing app](references/existing-app.md#late-requirement-changes) |
 | Stored data, a schema change, a migration | | [Data](references/data.md) |
@@ -67,7 +65,8 @@ release depends on them.
 | Desktop widgets | | [Widgets](references/widgets.md) |
 | Project system, build settings, layout, CI checks | | [Project setup](references/project-setup.md) |
 | Signing, updates, releases, Homebrew | | [Distribution](references/distribution.md) |
-| Proving a change works, slowness, idle cost | | [Verification](references/verification.md) |
+| Slowness, idle cost, misbehavior | Measure before changing code | [Existing app](references/existing-app.md#slow-or-misbehaving-apps), [Verification](references/verification.md#performance-and-idle-cost) |
+| Proving a change works | | [Verification](references/verification.md) |
 
 Load only what the task touches; a change that crosses topics (a widget
 that shows stored data, a permission a helper needs) loads each one.

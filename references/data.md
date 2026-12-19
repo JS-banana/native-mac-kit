@@ -4,7 +4,7 @@
 
 | Data | Store | Notes |
 |---|---|---|
-| Settings and small flags | `UserDefaults` / `@AppStorage`; Defaults when model code or several processes share them | Most mature apps do this |
+| Settings and small flags | `UserDefaults` / `@AppStorage`; Defaults when model code reads them | Most mature apps do this; a sandboxed extension reads them only through an App Group suite, which needs a Team ID |
 | A modest amount of the user's own records (hundreds to a few thousand, loaded whole) | Codable JSON files | Atomic writes, tolerant decoding |
 | Many records, queries, search, history | SQLite through GRDB (or the system SQLite API) | Versioned migrations with `DatabaseMigrator` |
 | A model graph that fits SwiftData, macOS 14+ | SwiftData | Define `VersionedSchema` and a `SchemaMigrationPlan` from the first release; few mature Mac apps use it yet |
@@ -30,6 +30,10 @@ introduce them into a new app.
   app. Widgets, helpers, and extensions read snapshots the owner writes;
   when another process must change data, it asks the owner (URL scheme,
   XPC, App Intent handled by the app) or writes a request the owner applies.
+- An existing app may have several writers by design, such as an extension
+  writing under a lock and the app merging the changes. Record each writer
+  and how the writes are coordinated in the architecture map; do not
+  collapse them as a side effect of another change.
 - Write files atomically (`data.write(to: url, options: .atomic)`); use WAL
   mode for SQLite. Commit before telling the user an action succeeded.
 - Never copy a live SQLite file: committed transactions may still sit in
@@ -59,6 +63,30 @@ introduce them into a new app.
   upgrade from the build users actually have (the last public release, or
   for a never-published app the last build in use, or a historical commit)
   with real-shaped data.
+
+## An Existing Core Data or SwiftData Store
+
+New apps do not adopt Core Data, but an app being taken over may already
+use it. Read before changing anything:
+
+- **Model versions**: the current version (`.xccurrentversion` inside the
+  `.xcdatamodeld`) and every shipped one. A shipped version is never
+  edited; a change adds a new version. For SwiftData, the `VersionedSchema`
+  list and the `SchemaMigrationPlan`.
+- **How the store opens**: `shouldMigrateStoreAutomatically` and
+  `shouldInferMappingModelAutomatically` decide whether opening it
+  migrates it; note which processes open it and which of them may migrate.
+- **Other processes**: persistent history (`NSPersistentHistoryTrackingKey`)
+  and remote change notifications
+  (`NSPersistentStoreRemoteChangeNotificationPostOptionKey`) are how one
+  process learns of another's writes.
+
+Before a migration, back up the store with
+`NSPersistentStoreCoordinator.replacePersistentStore(at:destinationOptions:withPersistentStoreFrom:sourceOptions:type:)`,
+which copies an SQLite store while honoring its locks and journal files,
+and keep the backup until the migrated store opens. A build with an older
+model cannot open the migrated store (`NSPersistentStoreIncompatibleVersionHashError`),
+so the backup is also the way back after a downgrade.
 
 ## When Opening Fails
 
