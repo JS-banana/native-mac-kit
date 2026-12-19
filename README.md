@@ -7,7 +7,7 @@
 ## 安装
 
 ```bash
-npx skills add JS-banana/native-mac-kit --skill native-mac-app -g
+npx skills add JS-banana/native-mac-kit -g
 ```
 
 去掉 `-g` 则只装到当前项目。技能遵循 [Agent Skills 规范](https://agentskills.io)。Claude Code 会按描述自动启用，也可以输入 `/native-mac-app` 手动调用；Codex 给模型看的技能列表只有名字，建议用 `$native-mac-app` 点名调用。
@@ -27,7 +27,7 @@ npx skills add JS-banana/native-mac-kit --skill native-mac-app -g
 
 ## 依据从哪来
 
-规则来自 Apple 文档和 Xcode 模板、多个成熟开源 Mac 应用（Stats、Maccy、CodeEdit、NetNewsWire、tinycast、macshot 等）的共同做法，以及在本机实测的结果。每条规则的出处、采用项目数和核实日期都记在 [证据台账](skills/native-mac-app/references/evidence.md)。签名、Gatekeeper、小组件这类会随系统版本变化的结论，台账里标了需要复核。
+规则来自 Apple 文档和 Xcode 模板、多个成熟开源 Mac 应用（Stats、Maccy、CodeEdit、NetNewsWire、tinycast、macshot 等）的共同做法，以及在本机实测的结果。每条规则的出处、采用项目数和核实日期都记在 [证据台账](references/evidence.md)。签名、Gatekeeper、小组件这类会随系统版本变化的结论，台账里标了需要复核。
 
 SwiftUI 的写法和性能交给 Apple 随 Xcode 27 提供的 `swiftui-specialist`，视觉审美交给 [design-taste](https://github.com/JS-banana/jkk-skills/tree/main/skills/design-taste)，这里不重复。导出 Apple 的技能：
 
@@ -37,7 +37,7 @@ xcrun agent skills export --output-dir <技能目录> --replace-existing
 
 ## 现状
 
-目前只有技能文档，还没有起步模板和发布脚本，打算等下一个新应用开工时从真实项目里抽出来。没有付费账号时桌面小组件能否正常分发，社区证据互相矛盾，还在等实测，详见[小组件](skills/native-mac-app/references/widgets.md)。
+目前只有技能文档，还没有起步模板和发布脚本，打算等下一个新应用开工时从真实项目里抽出来。没有付费账号时桌面小组件能否正常分发，社区证据互相矛盾，还在等实测，详见[小组件](references/widgets.md)。
 
 ## License
 
