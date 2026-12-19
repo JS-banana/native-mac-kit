@@ -1,184 +1,185 @@
 ---
 name: native-mac-app
 description: >
-  Set up, structure, verify, and ship native macOS apps in Swift, SwiftUI,
-  and AppKit: new apps, project layout, state and concurrency, windows,
-  menu bar items, settings, desktop widgets, system integrations (launch
-  at login, hotkeys, permissions), offscreen UI checks, signing without a
-  paid developer account, Sparkle updates, and GitHub releases. Use when
-  creating or changing a Mac app, e.g. "做个菜单栏小工具", "加桌面小组件",
-  "开机自启", "怎么签名发布", "加自动更新". Not for iOS-only apps,
-  Electron or Tauri, or visual taste alone (design-taste).
+  Plan, build, change, verify, and ship native macOS apps in Swift,
+  SwiftUI, and AppKit, from a new app's first design to late requirement
+  changes in an app someone already uses: project structure, state and
+  concurrency, data and migrations, windows, menu bar items, settings,
+  desktop widgets, Apple frameworks (Calendar, Reminders, notifications,
+  Shortcuts), permissions, offscreen UI checks, signing without a paid
+  developer account, Sparkle updates, and GitHub releases. Use when
+  creating, taking over, or changing a Mac app, e.g. "做个菜单栏小工具",
+  "接手这个 Mac 项目", "加桌面小组件", "改历史记录的数据结构",
+  "应用有点卡", "怎么签名发布". Not for iOS-only apps, Electron or
+  Tauri, or visual taste alone (design-taste).
 license: MIT
 ---
 
 # Native Mac App
 
-An agent building a Mac app tends to reinvent the same decisions every
-time: how the project is laid out, how the menu bar and settings work, how
-to check the UI without a person, and how to sign, update, and release.
-This skill makes those decisions once, from Apple's documentation and the
-practice shared by mature open-source Mac apps, including the path without
-the paid Apple Developer Program.
+Agents building Mac apps tend to reinvent the same decisions every time
+and to change an existing app without understanding it. This skill gives
+one path for each situation, from a new app's design to a late change in
+an app someone relies on, and the app-level decisions behind it: project
+structure, data, windows and the menu bar, Apple frameworks, verification,
+and release, including without the paid Apple Developer Program.
 
 ## What Lives Elsewhere
 
-Load these when they are installed instead of restating them:
+Load these when installed instead of restating them:
 
 - **SwiftUI idioms and performance**: Apple's `swiftui-specialist`, shipped
-  with Xcode 26.3 and later. Export Apple's skills with
+  with Xcode 27. Export Apple's skills with
   `xcrun agent skills export --output-dir <skills dir> --replace-existing`
-  and export again after each Xcode update. Fall back to AvdLee's SwiftUI
-  skill.
-- **Swift concurrency errors**: AvdLee's Swift Concurrency skill.
-- **Visual quality** (spacing values, hierarchy, themes, reviews):
-  design-taste.
+  and again after each Xcode update; fall back to AvdLee's SwiftUI skill.
+- **Swift concurrency**: AvdLee's Swift Concurrency skill.
+- **Visual quality** (spacing values, hierarchy, themes, motion, reviews):
+  design-taste. This skill owns native behavior and engineering; that one
+  owns how it looks and feels.
 - **API facts**: the current SDK headers, Xcode's documentation search, or
-  developer.apple.com pages (sosumi.ai serves them as Markdown). Never rely
-  on remembered APIs.
+  developer.apple.com (sosumi.ai serves it as Markdown). Never rely on
+  remembered APIs; the macOS SDK changes behavior between point releases.
 
 ## Rule Strength
 
-Every default below comes from Apple documentation or from practice shared
-by several mature open-source Mac apps. [Evidence](references/evidence.md)
-lists the sources, how many projects follow each rule, and when it was
-checked. Precedence: the project's own AGENTS.md and design record, then
-Apple documentation, then shared practice, then one project's special case.
-When the project disagrees with a default, follow the project and say so.
-Signing, Gatekeeper, and widget behavior change between macOS releases;
-re-check anything the evidence marks as dated before a release depends on
-it.
+Defaults come from Apple's documentation and Xcode's templates, or from
+practice shared by several mature open-source Mac apps; a few are
+deliberate constraints for agents and say so. [Evidence](references/evidence.md)
+lists each rule's sources, strength, and check date. Precedence: the
+project's own AGENTS.md and records, then Apple, then shared practice, then
+a single project's choice. Signing, Gatekeeper, permission, and widget
+behavior change between macOS releases; re-check rows marked dated before a
+release depends on them.
 
-## First, Name the Shape
+## Pick the Situation
 
-Settle four facts from the request and the repository before writing code.
-Ask only for what cannot be inferred.
+| Situation | Path | Read |
+|---|---|---|
+| A new app | Shape the product, choose surfaces and capabilities, set up the project, ship one working flow, then widen | [New app](references/new-app.md) |
+| An existing app, especially one the owner cannot read | Establish a safe baseline and a project map before changing anything | [Existing app](references/existing-app.md) |
+| A feature or fix in an app | Classify the change, then follow its tier below | [Existing app](references/existing-app.md#classify-the-change) |
+| A new surface in an app (menu bar item, widget, helper, settings) | Surface checklist, then the topic reference | [Existing app](references/existing-app.md#add-a-surface), plus the topic |
+| A late requirement change | Impact analysis across surfaces, stored data, settings, and docs | [Existing app](references/existing-app.md#late-requirement-changes) |
+| Stored data, a schema change, a migration | | [Data](references/data.md) |
+| Calendar, Reminders, notifications, Shortcuts, extensions, other Apple frameworks | Capability check before design | [Apple capabilities](references/apple-capabilities.md) |
+| Windows, menu bar, settings, Dock behavior, materials | | [Windows and menu bar](references/windows-and-menu-bar.md) |
+| Launch at login, hotkeys, preferences, Accessibility and other privacy permissions, helpers | | [System integrations](references/system-integrations.md) |
+| Desktop widgets | | [Widgets](references/widgets.md) |
+| Project system, build settings, layout, CI checks | | [Project setup](references/project-setup.md) |
+| Signing, updates, releases, Homebrew | | [Distribution](references/distribution.md) |
+| Proving a change works, slowness, idle cost | | [Verification](references/verification.md) |
 
-1. **Surfaces**: main window, menu bar item, desktop widget, helper process,
-   command-line tool.
-2. **Distribution**: this Mac only, public without a paid account, or
-   Developer ID (paid).
-3. **Permissions**: Accessibility, Screen Recording, Input Monitoring,
-   Calendars or Reminders, and so on.
-4. **Data**: where user data lives, and whether it is the user's real data.
+Load only what the task touches; a change that crosses topics (a widget
+that shows stored data, a permission a helper needs) loads each one.
 
-Then read only the references the task needs:
+## Change Tiers
 
-| Task | Read |
-|---|---|
-| New app, restructuring, build settings, CI checks | [Project setup](references/project-setup.md) |
-| Windows, menu bar item, settings, Dock behavior, materials | [Windows and menu bar](references/windows-and-menu-bar.md) |
-| Launch at login, hotkeys, preferences, permissions, helpers | [System integrations](references/system-integrations.md) |
-| Desktop widgets | [Widgets](references/widgets.md) |
-| Signing, updates, releases, Homebrew | [Distribution](references/distribution.md) |
-| Proving a change works | [Verification](references/verification.md) |
+- **Simple**: one surface, existing patterns, no new stored data,
+  permission, target, process, or release change. Implement, then verify to
+  the level the change needs.
+- **Complex**: a new or changed stored format, a new permission or Apple
+  framework, a new target or surface, background or long-running work,
+  cross-process data, or a signing or release change. Before code, write a
+  short plan in the project's docs: what the user sees, entry points
+  touched, data and migration, invariants that must hold, and how it will
+  be verified. Then build it in slices that each run.
+- **Compatibility-affecting** (any change that touches data or settings
+  users already have): a complex change plus an upgrade test from the last
+  public version with real-shaped data.
 
-## Defaults
+## Defaults for New Code
+
+In an existing app, follow its established patterns; propose moving toward
+these defaults as a separate, explicit change, never as a side effect.
 
 **Project and code**
 
 - One app target in an Xcode project with synchronized folders, so adding a
-  file never touches `project.pbxproj`; never hand-edit it to add sources.
-  Add local Swift packages or a `Shared/` folder only when a second target
-  (widget, helper, command-line tool) shares code. A tiny utility with no
-  extension may instead be a pure Swift package plus a bundle script.
-- Swift 6 language mode, with main-actor default isolation and approachable
-  concurrency on the app target.
-- One `@MainActor @Observable` root model injected with `.environment`;
-  feature models hang off it. No dependency-injection framework, no TCA, no
-  `ObservableObject` in new code, no `static shared` beyond the app entry.
-- Feature folders (`Features/<Name>/`), a `UI/` folder for shared
-  components, and a `Platform/` folder that wraps AppKit and system APIs.
-  Model and service files do not import SwiftUI or AppKit, so logic is
-  testable without a window.
+  file never touches `project.pbxproj`. Add local packages or a `Shared/`
+  folder only when a second target shares code. A tiny utility without
+  extensions may be a Swift package plus a bundle script.
+- Decide App Sandbox per target before creating it: Xcode's macOS app
+  template turns the sandbox on, and Accessibility control of other apps,
+  arbitrary file access, and some helpers do not work inside it. Widgets
+  and other app extensions are always sandboxed.
+- Swift 6 language mode with main-actor default isolation (Xcode's template
+  default). Keep work on the main actor until measurement shows it blocks
+  the UI; then move that work to a nonisolated async function, an actor, or
+  a helper process.
+- One `@MainActor @Observable` root model owns the feature models; views
+  receive the feature model they use through the environment. No
+  dependency-injection framework, no TCA, no new `ObservableObject`.
+- Feature folders, a shared `UI/` folder, and a `Platform/` folder wrapping
+  AppKit and system APIs; model and service code does not import SwiftUI or
+  AppKit, so logic is testable without a window.
 
-**Windows**
+**Look and behavior**
 
-- Menu bar item: `NSStatusItem` with an `NSPanel` or `NSPopover` owned by
-  the app delegate. `MenuBarExtra(.menu)` only for a plain menu of actions.
-- A menu-bar-only app sets `LSUIElement` and switches to the regular
-  activation policy only while one of its windows is open.
-- Settings: the SwiftUI `Settings` scene in an app with a Dock icon; a
-  window the app manages itself in a menu-bar-only app.
+- System semantic colors and materials; spacing, radii, and fixed sizes in
+  one small tokens file that views must use. Mature apps keep such
+  constants near their use; the central file is a constraint for agents,
+  which otherwise invent new values in each view.
+- Menu bar item: `NSStatusItem` with an `NSPanel` or `NSPopover`;
+  `MenuBarExtra(.menu)` only for a plain menu. Settings: the `Settings`
+  scene in a Dock app, a self-managed window in a menu-bar-only app.
 
-**Look**
+**Data, integrations, shipping**
 
-- System semantic colors and materials; a custom palette only when the
-  design record defines one.
-- Spacing, radii, and fixed sizes live in one small tokens file, and views
-  use it instead of literal numbers. Mature human-maintained apps keep such
-  constants near their use; the central file is a deliberate constraint for
-  agents, which otherwise invent new values in every view.
-- Shared components live in `UI/` under one name prefix, including a single
-  `NSVisualEffectView` wrapper.
-
-**Integrations**
-
-- Launch at login with `SMAppService.mainApp`; user-set global hotkeys with
-  KeyboardShortcuts; preferences in `@AppStorage`, or Defaults when model
-  code or several processes share them.
-- Permissions: explain why, check, deep-link to System Settings, and poll
-  until granted.
-- Occasionally used heavy frameworks (Vision, PDFKit, Core ML) run in a
-  helper process so the resident app stays small.
-
-**Shipping**
-
-- Sign every build that will be updated with one stable identity: a
+- Settings in UserDefaults with a version key for migrations; user data in
+  `Application Support/<bundle id>/`; one owner writes each store; never
+  delete a store holding user data to recover from an error.
+- `SMAppService` for launch at login, KeyboardShortcuts for user-set
+  hotkeys, `os.Logger` with the bundle id as subsystem, String Catalogs for
+  text.
+- Builds that users update are signed with one stable identity: a
   self-signed certificate without a paid account, Developer ID with one.
-  Ad-hoc signatures make macOS forget privacy grants and keychain access
-  on every update.
-- In-app updates through Sparkle 2 with an EdDSA key whose private half
-  lives only in CI secrets and one offline backup.
-- CI on every push builds, runs logic tests, and builds Release with
-  signing disabled; releases come from tags.
+  Updates through Sparkle 2 with an EdDSA key. CI builds and tests every
+  push; releases come from tags.
 
 ## Hard Limits Without a Paid Account
 
-Say these before building anything that depends on them, and offer the
+Say these before designing anything that depends on them, and offer the
 alternative:
 
 - No iCloud (CloudKit, documents, key-value store), push notifications,
-  Sign in with Apple, or notarization. Sync through files, a folder the user
-  picks, or a server the user controls.
-- App Groups are unreliable in distributed builds, which carry no Team ID;
-  do not design data sharing around them.
-- Public downloads show Gatekeeper's warning. The user opens the app once
-  through System Settings → Privacy & Security → Open Anyway; the README
-  says so.
-- Desktop widgets are unresolved; read [Widgets](references/widgets.md)
-  before promising one.
+  Sign in with Apple, time-sensitive notifications, or notarization. Sync
+  through files, a folder the user picks, or a server the user controls.
+- App Groups are unreliable in distributed builds without a Team ID.
+- Public downloads show Gatekeeper's warning once; the user opens the app
+  through System Settings → Privacy & Security → Open Anyway.
+- Desktop widgets and some app extensions are unresolved; read
+  [Widgets](references/widgets.md) and
+  [Apple capabilities](references/apple-capabilities.md) before promising
+  one.
 
 ## Working Method
 
-1. **Read what exists.** The project's AGENTS.md, design record, structure,
-   and recent changes come first; extend its patterns rather than adding a
-   second way to do the same thing.
-2. **Decide the shape**, then load only the references above that apply.
-   Record decisions that will outlive the task once, in the project's
-   AGENTS.md or docs.
-3. **Build through the defaults.** Prefer system frameworks. Add a package
-   only when it replaces substantial code and is actively maintained; check
-   its latest release first.
-4. **Verify by running.** Build, run logic tests, render changed screens
-   offscreen in light and dark, and exercise the real app under its
-   development identity whenever behavior depends on the system (menu bar,
-   permissions, widgets, updates). See [Verification](references/verification.md).
-5. **Report by level.** Say what ran, what only compiled, and what remains
-   unverified. Native behavior nobody exercised is unverified, whatever the
-   code review concluded.
+1. **Read what exists**: the project's AGENTS.md, architecture map, design
+   record, and the code paths involved. No map yet in an existing app: make
+   one first ([Existing app](references/existing-app.md)).
+2. **Name the situation and tier**, then load only the references above
+   that apply.
+3. **Build through the defaults** or the project's own patterns. Prefer
+   system frameworks; add a package only when it replaces substantial code
+   and is maintained, after checking its latest release.
+4. **Verify by running** at the level the tier needs, against isolated data
+   ([Verification](references/verification.md)).
+5. **Leave the project readable.** Update the architecture map, feature
+   invariants, and decisions the change affected, in the owner's language,
+   so the next person or agent, and the owner, can see what controls what.
+6. **Report by level**: what ran, what only compiled, what remains
+   unverified. Native behavior nobody exercised is unverified.
 
 ## Avoid
 
-Patterns that mature Mac apps still carry but new code should not copy:
-
-- Swift 5 language mode; `ObservableObject` with `@Published`; singletons
-  and service locators.
-- Method swizzling, private API, and reflection hacks to control
+- Swift 5 language mode, `ObservableObject` with `@Published`, singletons
+  and service locators in new code.
+- Method swizzling, private API, and reflection hacks around
   `MenuBarExtra`.
 - `SMLoginItemSetEnabled` and the archived LaunchAtLogin package.
-- File or function length limits as a lint gate; mature projects turn them
-  off.
+- File or function length limits as a lint gate.
 - `codesign --deep` on bundles with extensions or helpers.
-- Telling users to install with Homebrew's `--no-quarantine` (removed) or
-  to Control-click Open (no longer bypasses Gatekeeper).
+- Homebrew's `--no-quarantine` (removed) and Control-click Open (no longer
+  bypasses Gatekeeper) in install instructions.
+- Restructuring an existing app toward these defaults while doing
+  something else.

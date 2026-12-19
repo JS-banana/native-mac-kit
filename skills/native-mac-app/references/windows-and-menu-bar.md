@@ -91,8 +91,8 @@ menu bar app does nothing on macOS 26. Two working options:
 1. **Default: manage the window yourself.** An `NSWindow` (or
    `NSWindowController`) with an `NSHostingController` for the settings
    view, created once and reused; switch the activation policy as above
-   while it is open. A `Window(id: "settings")` scene opened with
-   `openWindow` also works when a SwiftUI scene is already alive.
+   while it is open. A `Window("Settings", id: "settings")` scene opened
+   with `openWindow(id:)` also works when a SwiftUI scene is already alive.
    sindresorhus/Settings provides a toolbar-tabbed settings window if
    several panes are needed.
 2. **Keep the `Settings` scene** with a workaround: declare a hidden 1×1
@@ -117,9 +117,11 @@ menu bar app does nothing on macOS 26. Two working options:
 
 - Inside standard SwiftUI windows, `.background(.regularMaterial)` and
   friends are enough.
-- For panels and custom windows, one wrapper:
+- For panels and custom windows, one wrapper (`UI/VisualEffectView.swift`):
 
   ```swift
+  import SwiftUI
+
   struct VisualEffectView: NSViewRepresentable {
       var material: NSVisualEffectView.Material = .popover
       var blendingMode: NSVisualEffectView.BlendingMode = .behindWindow

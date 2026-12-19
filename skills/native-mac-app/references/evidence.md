@@ -1,15 +1,17 @@
 # Evidence
 
-Checked 2026-12-19 against macOS 27.2, Xcode 27.3, and each project's
-default branch on that date. Re-check rows marked **dated** before relying
-on them for a release.
+Checked 2026-12-19 against macOS 27.2, Xcode 27.3 (macOS 27.3 SDK), and
+each project's default branch on that date. Re-check rows marked **dated**
+before relying on them for a release. Raw research notes live outside the
+skill, in the repository's working documents.
 
-**Strength**: **Apple** = Apple documentation or technote. **Official
-docs** = the tool's own documentation (Sparkle, Homebrew, GitHub).
-**Source** = read in the tool's source code. **Shared n** = n mature
-projects follow it. **Single** = one project; a special case. **Field** =
-third-party experiments, not documentation. **Observed** = checked on this
-machine. **Inference** = reasoning from the sources, not observed.
+**Strength**: **Apple** = Apple documentation, technote, SDK header, or
+Xcode template. **Official docs** = the tool's own documentation (Sparkle,
+Homebrew, GitHub). **Source** = read in the tool's source code. **Shared
+n** = n mature projects follow it. **Single** = one project; a special case.
+**Field** = third-party experiments or issue reports. **Observed** =
+checked on this machine. **Constraint** = chosen by this skill for agents,
+not industry practice. **Inference** = reasoning from the sources.
 **Pending** = needs a test.
 
 ## Sample
@@ -19,9 +21,21 @@ Mature projects (stars, last commit) read for these rules: Stats (44.1k,
 AeroSpace (24k), CodeEdit (23.2k), Maccy (22.7k), Pearcleaner (15.3k; on
 hold), Loop (12.1k), NetNewsWire (10.6k), tinycast (10.6k), whatcable
 (9.5k), DockDoor (6.7k), OnlySwitch (6.1k), Atoll (5.5k), macshot (4.6k),
-Claude-Usage-Tracker (3.9k). The menu bar and integration counts come from
-a wider sample of 30 menu bar and utility apps. Community skills consulted:
-Apple's Xcode skills, AvdLee, Dimillian, twostraws, bama.
+Claude-Usage-Tracker (3.9k), MeetingBar, reminders-menubar. Menu bar and
+integration counts come from a wider sample of 30 menu bar and utility
+apps. Every mature app sampled ships with Developer ID or the App Store;
+no-paid-account facts therefore rest on Apple documentation, tool sources,
+smaller projects, and local tests. Community skills consulted: Apple's
+Xcode skills, AvdLee, Dimillian, twostraws, bama.
+
+## Situations and Records
+
+| Rule | Basis | Strength |
+|---|---|---|
+| Safe baseline and write-path inventory before changing an existing app | A bundle identifier change does not redirect explicit paths, suites, App Groups, or keychain queries (Apple "Configuring app groups", TN3137); NetNewsWire `CLAUDE.md` ("a passing test does not prove a fix") | Apple + Single; Inference for the procedure |
+| Architecture map with flows, state owners, stores, invariants | tinycast `docs/architecture.md` and feature docs with Invariants; NetNewsWire `Technotes/` | Shared 2 + Constraint (owner-readable, owner's language) |
+| Change tiers and a short plan for complex changes | tinycast `migrations.md` and per-feature docs; derived from the risks in Data and Distribution | Constraint |
+| Same-kind surfaces changed together | design-taste working method; general practice | Inference |
 
 ## Project and Code
 
@@ -29,22 +43,43 @@ Apple's Xcode skills, AvdLee, Dimillian, twostraws, bama.
 |---|---|---|
 | Synchronized folders, one app target | Ice, CodeEdit, Loop, NetNewsWire, tinycast, macshot; tinycast dropped XcodeGen on 2026-12-18 | Shared 6 |
 | Local packages or `Shared/` only for multi-target sharing | NetNewsWire `Modules/`, Loop `Shared/`, Stats frameworks for its widget | Shared 3 |
-| Pure Swift package plus bundle script for tiny tools | codmate, whatcable, bama template, Dimillian `macos-spm-app-packaging` | Shared 2 mature + skills |
-| Swift 6, main-actor default isolation, approachable concurrency | Maccy (app target), NetNewsWire (Swift 6.2, warnings as errors), tinycast | Shared 3 |
-| `@Observable` root model, environment injection | Apple `swiftui-specialist` (dataflow); Maccy `AppState`; tinycast `AppCore` | Apple + Shared 2 |
+| Pure Swift package plus bundle script for tiny tools | codmate, whatcable, bama template, Dimillian `macos-spm-app-packaging` | Shared 2 + skills |
+| macOS app template enables App Sandbox (user-selected files read-only) | Xcode 27.3 `macOS App Entitlements.xctemplate/TemplateInfo.plist` | Apple; Observed |
+| Accessibility control of other apps is incompatible with the sandbox | Apple App Sandbox documentation; Apple DTS forum reply 794253 (via review) | Apple |
+| Main-actor default isolation | Xcode 27.3 `App Base.xctemplate` sets `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`; Maccy app target | Apple + Single |
+| Swift 6 language mode | Maccy (6.0), NetNewsWire (6.2, warnings as errors), tinycast (6, complete checking); Stats, Ice, CodeEdit, Loop still on 5 | Shared 3 |
+| "Approachable Concurrency" setting is inert under Swift 6 | Xcode 27.3 `Swift.xcspec`: condition limits it to Swift 4, 4.2, 5 | Apple; Observed |
+| Root `@Observable` model; views read feature models from the environment | Apple `swiftui-specialist` dataflow (prefer `@Observable`); tinycast AGENTS.md (views reach feature coordinators through the environment, not AppCore); Maccy uses `AppState.shared` instead | Apple + Single |
 | No DI framework, no TCA | none of 6 mid-size apps use either | Shared 6 |
 | Feature folders | CodeEdit `Features/`, tinycast `Features/<X>/{Model,Service,UI}` | Shared 2 |
 | Model and service code free of UI imports, enforced by lint | tinycast `model_purity` custom rule | Single |
-| Development identity with its own bundle id and URL scheme | tinycast (`Tinycast Dev.app`, `.dev`, `tinycast-dev://`) | Single; low cost |
-| Central tokens file for spacing and radii | tinycast `DesignSystem/Theme.swift`, bama `UI/Grid.swift`; the six mid-size apps keep constants near use (Maccy `Popup.swift`) | Single + skill; chosen as an agent constraint |
-| System semantic colors, no palette file | Maccy, Loop, Stats, Ice (0–2 color sets); CodeEdit 1 used custom color | Shared 5 |
+| Development identity with its own bundle id and URL scheme | tinycast (`Tinycast Dev.app`, `.dev`, `tinycast-dev://`) | Single |
+| Central tokens file for spacing and radii | tinycast `DesignSystem/Theme.swift`, bama `UI/Grid.swift`; the six mid-size apps keep constants near use (Maccy `Popup.swift`) | Constraint |
+| System semantic colors, no palette file | Maccy, Loop, Stats, Ice (0–2 color sets); CodeEdit one used custom color | Shared 5 |
 | Prefixed shared component folder | Ice `UI/IceUI/`, CodeEdit `Features/CodeEditUI/`, Loop via its Luminare package | Shared 3 |
-| Length rules off in lint | `.swiftlint.yml` of Stats, Ice, CodeEdit, Maccy, NetNewsWire disable length and complexity rules | Shared 5 |
+| Length rules off in lint | `.swiftlint.yml` of Stats, Ice, CodeEdit, Maccy, NetNewsWire | Shared 5 |
 | Pin the formatter version | DockDoor `BuildTools/Package.swift` | Single |
-| CI: tests with signing off, plus a Release build | macshot `tests.yml` ("catches strict-concurrency errors that Debug builds let through") | Single; Stats and NetNewsWire run lint and tests |
+| CI: tests with signing off, plus a Release build | macshot `tests.yml` ("catches strict-concurrency errors that Debug builds let through") | Single |
+| CI helper keeps exit status | tested under `bash --noprofile --norc -eo pipefail`: quiet success returns 0, failure returns the build's status | Observed |
 | Tests cover logic, not UI | all six; only Maccy and CodeEdit have UI test targets | Shared 6 |
-| "A passing test does not prove a fix" in AGENTS.md | NetNewsWire `CLAUDE.md` | Single |
-| Read-before table and invariants per feature doc | tinycast `AGENTS.md`, `docs/features/*` | Single |
+| String Catalogs for text | `.xcstrings` in NetNewsWire, Pearcleaner, Rectangle, reminders-menubar, tinycast, DockDoor, Loop; Maccy, Stats, macshot, MeetingBar still on `.strings` | Shared 7 |
+| Snippets compile | `swiftc -typecheck -swift-version 6` (macOS SDK 27.3) on render, materials wrapper, login item, permissions, widget reload; the reviewer re-checked with main-actor isolation and a macOS 14 target and found `Window(id:)` and a missing import, both fixed | Observed; not run |
+
+## Data
+
+| Rule | Basis | Strength |
+|---|---|---|
+| Settings in UserDefaults or Defaults | 10 of 13 apps; Defaults in Loop, DockDoor, MeetingBar, Maccy | Shared 10 |
+| Versioned one-time settings migrations | Ice `MigrationManager`, Loop `DataPatcher`, reminders-menubar version key | Shared 3 |
+| JSON with format version and tolerant decoding | DockDoor `formatVersion`; macshot `LenientDecoding.swift` with tests | Shared 2 |
+| GRDB `DatabaseMigrator`, never edit shipped migrations | CodeEdit `EditorStateRestoration.swift` | Single |
+| SQLite for larger data | NetNewsWire (FMDB), CodeEdit (GRDB), tinycast (system SQLite), Stats (own store) | Shared 4 |
+| SwiftData only with versioned schemas | Maccy uses SwiftData without a migration plan and `fatalError`s on open failure | Single (counter-example) + Inference |
+| Delete and rebuild only regenerable stores | tinycast clipboard store (removes `-wal`, `-shm`); CodeEdit restoration database | Shared 2 |
+| Keep precious data on failure; validate imports | Rectangle config import (symlink and writability checks, timestamped copy); macshot tolerant decoding | Shared 2 + Inference |
+| Core Data and Realm absent | grep across 13 apps | Observed |
+| `os.Logger` with subsystem and categories | NetNewsWire, CodeEdit, Ice, MeetingBar, DockDoor, macshot, tinycast | Shared 7 |
+| Security-scoped bookmarks for user-chosen folders in the sandbox | Apple App Sandbox file access documentation | Apple |
 
 ## Windows
 
@@ -52,42 +87,64 @@ Apple's Xcode skills, AvdLee, Dimillian, twostraws, bama.
 |---|---|---|
 | `@main App` with `@NSApplicationDelegateAdaptor` | Ice, CodeEdit, Loop, Maccy | Shared 4 |
 | `NSStatusItem` for anything beyond a plain menu | 25 of 30 menu bar apps; Maccy keeps a hidden `MenuBarExtra` only to satisfy SwiftUI | Shared 25/30 |
-| `MenuBarExtra` limits | no open/close API (FB10185203, FB11984872, FB23963646, per MenuBarExtraAccess README); ClaudeBar migration notes: labels stop after sleep, idle display cycles, popover sizing | Field |
+| `MenuBarExtra` limits | no open/close API (FB10185203, FB11984872, FB23963646, per MenuBarExtraAccess README); ClaudeBar migration notes | Field |
 | `NSPanel` plus `NSHostingView` for panels | Maccy `FloatingPanel.swift`, Ice, Loop, Stats `PopupWindow` | Shared 4 |
 | Panel style: non-activating, titled with hidden title bar | Maccy `FloatingPanel.swift` | Single |
 | `LSUIElement` for menu-bar-only apps | 25 of 30 | Shared 25/30 |
 | Switch activation policy while a window is open | 10 of 30 | Shared 10/30 |
-| `Settings` scene in apps with a Dock icon | SwiftUI's `Settings` scene is Apple's API for the app-menu Settings window (⌘,); mid-size apps with custom needs still use their own windows (CodeEdit `Window(id:)`, NetNewsWire xib) | Apple; a default, not shared practice |
-| Avoid the `Settings` scene in menu-bar-only apps | 0 of 6 mid-size apps use it; steipete, "Showing Settings from macOS Menu Bar Items" (2025): `SettingsLink` unreliable, private selector gone in macOS 14, `openSettings` does nothing on macOS 26 without a render tree, hidden-window recipe | Shared 6 + Field; **dated** |
-| One `NSVisualEffectView` wrapper | Ice, Maccy, Loop, CodeEdit each have one | Shared 4 |
-| Liquid Glass via system controls and `#available` branches | Maccy `Popup.swift`; Apple AdditionalDocumentation in Xcode | Apple + Single |
+| `Settings` scene in apps with a Dock icon | SwiftUI's `Settings` scene is Apple's API for the app-menu Settings window; mid-size apps with custom needs use their own windows (CodeEdit, NetNewsWire) | Apple; a default |
+| Avoid the `Settings` scene in menu-bar-only apps | 0 of 6 mid-size apps use it; steipete, "Showing Settings from macOS Menu Bar Items" (2025) | Shared 6 + Field; **dated** |
+| `Window` scenes take a title | reviewer typecheck: `Window(id:)` fails, `Window("Settings", id:)` passes | Observed |
+| One `NSVisualEffectView` wrapper | Ice, Maccy, Loop, CodeEdit | Shared 4 |
+| Liquid Glass via system controls and `#available` branches | Maccy `Popup.swift`; Apple guide in Xcode's AdditionalDocumentation | Apple + Single |
 
-## Integrations
+## Integrations and Permissions
 
 | Rule | Basis | Strength |
 |---|---|---|
 | `SMAppService.mainApp` directly | 17 of 30; LaunchAtLogin-Modern in 3 (last release 2023-12); old LaunchAtLogin archived 2024-06 | Shared 17/30 |
-| KeyboardShortcuts for user-set hotkeys | 8 of 30 (3.1.0, 2026-09-11); Carbon `RegisterEventHotKey` in 7; `CGEventTap` in 9 for input interception | Shared 8/30 |
-| `@AppStorage`, Defaults when shared | `@AppStorage` 6 of 30; Defaults 3 (9.0.9, 2026-06) | Shared |
-| Permission check, poll, deep link | `AXIsProcessTrusted` in 13 of 30; `CGPreflightScreenCaptureAccess` in 7; Ice `Permission.swift` polls every second | Shared 13/30 |
+| KeyboardShortcuts for user-set hotkeys | 8 of 30 (3.1.0, 2026-09-11); Carbon `RegisterEventHotKey` in 7; `CGEventTap` in 9 | Shared 8/30 |
+| Permission check, poll, deep link | `AXIsProcessTrusted` in 13 of 30; `CGPreflightScreenCaptureAccess` in 7; Ice `Permission.swift` | Shared 13/30 for checks; Single for the full flow |
+| Per-app Accessibility on macOS 27.3 | SDK header `AXUIElement.h`: `kAXTrustedCheckOptionTargetBundleIdentifier`, `kAXTrustedCheckTargetAllApplications`, "the result is advisory", `kAXErrorAPIDisabled`; Apple developer news | Apple; Observed; **dated** |
+| Swift 6 rejects `kAXTrustedCheckOptionPrompt` | `swiftc -swift-version 6`: "reference to var 'kAXTrustedCheckOptionPrompt' is not concurrency-safe" | Observed |
+| Grants follow the designated requirement | Apple TN3127, TN2206; a self-signed build's requirement observed as `identifier ... and certificate leaf = H"..."`, an ad-hoc build's as `cdhash H"..."` | Apple + Observed |
+| Two keychain models; the data protection keychain needs access-group entitlements | Apple TN3137 (read by the reviewer; the page needs JavaScript) | Apple |
 | `tccutil reset` after an identity change | macshot README | Single |
-| Keychain prompts again after ad-hoc updates | follows from TN3127: keychain ACLs match the code requirement | Inference |
-| Heavy frameworks in helpers | tinycast helpers (Vision, PDFKit, Core ML), macshot OCR XPC service, Pearcleaner Sentinel (~2 MB) | Shared 3 |
-| Swift 6 rejects `kAXTrustedCheckOptionPrompt` | `swiftc -swift-version 6` (Xcode 27.3): "reference to var 'kAXTrustedCheckOptionPrompt' is not concurrency-safe" | Observed |
+| Heavy frameworks in helpers when measured cost justifies it | tinycast helpers, macshot OCR XPC, Pearcleaner Sentinel (~2 MB) | Shared 3 + Inference for the threshold |
+
+## Apple Capabilities
+
+| Rule | Basis | Strength |
+|---|---|---|
+| Free accounts lack iCloud, push, Sign in with Apple, time-sensitive notifications, Associated Domains | Apple capability table and membership comparison | Apple; **dated** |
+| EventKit access levels and keys | Apple "Accessing the event store"; SDK `EKEventStore.h` | Apple |
+| Calendars entitlement for sandboxed or hardened-runtime targets | Apple entitlement page | Apple |
+| A missing usage string returns denied without a prompt | crumble PR #3, quicksnap #4 | Field |
+| Reminders and calendar apps keep old and new keys with `#available` | reminders-menubar `RemindersService.swift`, MeetingBar `EventKitEventStore.swift` | Shared 2 |
+| Idempotent sync with EventKit | general sync practice | Inference |
+| Local notifications under ad-hoc signing | burnrate PR #98 (identifier must match), orca PR #12210 (works), t3code PR #44258 (not allowed, macOS 26.6.2) | Field; conflicting |
+| App Intents need Xcode-built metadata | deansasek/library #363, marspater/NewsApp-macOS #748 | Field |
+| Extensions must be sandboxed | Apple forum 718589 (pluginkit rejects unsandboxed Finder Sync and Quick Look); rmount #61 on macOS 26 | Field |
+| Safari ignores unsigned extensions | Apple "Running your Safari web extension" | Apple |
+| URL input is untrusted | Apple "Defining a custom URL scheme for your app" | Apple |
+| Apple Events entitlement only under the hardened runtime | Apple entitlement page | Apple |
 
 ## Widgets
 
 | Rule | Basis | Strength |
 |---|---|---|
-| Mature widget apps all use Developer ID | Stats (notarytool in CI), whatcable, Claude-Usage-Tracker; OnlySwitch signing not confirmed | Shared 3–4; **dated** |
+| Mature widget apps use Developer ID | Stats (notarytool in CI), whatcable, Claude-Usage-Tracker; OnlySwitch not confirmed | Shared 3; **dated** |
 | ad-hoc and self-signed extensions purged by `chronod` | macterm PR #445, vibes PR #41, MenuBarHome PR #460 (macOS 27.2.1), ai-usage-widget README (macOS 26) | Field; **dated** |
 | ad-hoc widget observed working | an ad-hoc-signed DMG build on macOS 27.2; west-time-and-timer release notes | Field; conflicts with the row above |
 | Free-path result | the test in [Widgets](widgets.md#free-path-test) | **Pending** |
-| Widget must be sandboxed | Apple Developer Forums thread 738407 | Field |
+| Widget extensions are sandboxed | Xcode 27.3 `Widget Extension.xctemplate` sets `ENABLE_APP_SANDBOX = YES` | Apple; Observed |
 | App Group naming and Team ID check | Apple, "Configuring app groups" | Apple |
+| Container access protection since macOS 14 | Apple, "Accessing files from the macOS App Sandbox" | Apple |
 | Refresh budget, entry spacing, exemptions | Apple, "Keeping a widget up to date" | Apple |
+| Sample data only for gallery previews | Apple `getSnapshot(in:completion:)` (`context.isPreview`) | Apple |
 | Interactive widgets via App Intents, `perform()` in the extension | Apple, "Adding interactivity to widgets and Live Activities" | Apple |
 | Check placements before reloading | Stats `Kit/helpers.swift`; Apple sample | Apple + Single |
+| At most one reload a minute | Claude-Usage-Tracker throttles to 60 s | Single + Constraint |
 | Home-relative read-only exception for host-written files | Claude-Usage-Tracker `WidgetSnapshotService` | Single |
 | Version mismatch hides widgets | Stats issue #3342 | Single |
 | Per-second timelines burn CPU | Stats issue #3604 | Single |
@@ -97,33 +154,34 @@ Apple's Xcode skills, AvdLee, Dimillian, twostraws, bama.
 
 | Rule | Basis | Strength |
 |---|---|---|
-| Ad-hoc requirement is the code hash | Apple TN3127 | Apple |
-| Self-signed keeps grants across builds | Apple TN2206 (requirement = identifier + certificate); tinycast `docs/signing.md`; yabai wiki | Apple + Shared 2 |
-| Self-signed recipe | tinycast `docs/signing.md` §1 | Single |
+| Ad-hoc requirement is the code hash | Apple TN3127; observed `designated => cdhash` | Apple + Observed |
+| Self-signed keeps grants across builds | Apple TN2206; observed requirement naming the certificate leaf; tinycast `docs/signing.md`; yabai wiki | Apple + Observed + Shared 2 |
+| Self-signed recipe: system LibreSSL works; Homebrew OpenSSL needs `-legacy`; identity shows `CSSMERR_TP_NOT_TRUSTED`; `find-identity -v` hides it | throwaway-keychain test: LibreSSL 3.3.6 import succeeded; OpenSSL 4.1.1 failed with "MAC verification failed" until `-legacy`; `codesign` signed with the untrusted identity | Observed |
+| `security import -A` grants every app access | `security help import`; Apple Security source (via review) | Apple |
 | Control-click no longer bypasses Gatekeeper | Apple developer news (macOS 15); Apple support 102445 | Apple; **dated** |
 | Notarization needs Developer ID | Apple, "Notarizing macOS software before distribution" | Apple |
-| Free accounts lack iCloud, push, Sign in with Apple, distribution | Apple capability table and membership comparison | Apple; **dated** |
 | App Groups unreliable without a Team ID | Apple "Configuring app groups"; forum 721701 (Quinn); MenuBarHome PR #460 (`Code=513`) | Apple + Field |
-| Sparkle EdDSA, keys, tools | sparkle-project.org documentation | Official docs |
-| Sparkle library validation caveat with ad-hoc | Sparkle documentation ("may not let your application load Sparkle") | Official docs |
-| Sparkle accepts EdDSA or code-signature match; clears quarantine | Sparkle source `SUUpdateValidator.m`, `SUPlainInstaller`; discussion #2964 | Source |
+| Import the identity before an archive that signs | GitHub "Signing Xcode applications"; Apple "Creating distribution-signed code for the Mac" | Official docs + Apple |
+| Library validation: Apple-signed or same Team ID | Apple `disable-library-validation` entitlement page; Sparkle documentation | Apple + Official docs |
+| Sparkle EdDSA, keys, `generate_appcast`, `--ed-key-file -` | sparkle-project.org documentation and 2.2.2 notes | Official docs |
+| Sparkle accepts EdDSA or a code-signature match; clears quarantine | Sparkle 2.11.0 `SUUpdateValidator.m`, `SUCodeSigningVerifier.m`, `SUPlainInstaller`; discussion #2964 | Source |
+| Key rotation possible with a stable self-signed certificate | same source path (reviewer and earlier research) | Source; **Pending** in practice |
+| `sign_update` only prints a signature | Sparkle `sign_update/main.swift` (via review) | Source |
+| Sandboxed Sparkle needs the installer launcher, mach-lookup, and the downloader service without the network entitlement | Sparkle sandboxing guide | Official docs |
 | Sparkle in 4 of 6 mid-size apps; also macshot, DockDoor, Atoll, Rectangle | dependency files | Shared |
-| `--ed-key-file -` in CI; `-s` deprecated | Sparkle security and reliability notes (2.2.2) | Official docs |
-| CI keychain import steps | GitHub docs, "Signing Xcode applications" | Official docs; self-signed untested |
-| No `--deep` with extensions | Apple TN2206; Sparkle docs | Apple |
-| Homebrew: official casks failing Gatekeeper disabled 2026-09-01; `--no-quarantine` removed; taps unchecked; full-name install; `postflight_steps` | brew.sh 5.0 and 6.0 posts, Homebrew PR #23363, discussion #6482, Taps docs, AeroSpace cask | Official; **dated** |
-| Runner labels and dates | actions/runner-images README, issue #15456 | Official; **dated** |
+| Homebrew: official casks failing Gatekeeper disabled 2026-09-01; `--no-quarantine` unavailable since 6.0; taps unchecked; full-name install; `postflight_steps`; Ruby `postflight` deprecated in 7.0 | brew.sh 5.0, 6.0, 7.0 posts; PR #23363; discussion #6482; Taps docs; AeroSpace cask | Official docs; **dated** |
+| Runner labels, dates, and plan limits | actions/runner-images README, issue #15456; GitHub Actions limits | Official docs; **dated** |
 
-## Verification
+## Tooling
 
 | Rule | Basis | Strength |
 |---|---|---|
+| Apple skills ship with Xcode 27; export command | WWDC26 "What's new in SwiftUI" (via review); `xcrun agent skills export --help` in Xcode 27.3 | Apple; Observed |
+| `xcrun mcpbridge` needs Xcode with the project open; `xcrun mcp-server` adds a headless preview with admin-approved setup | Apple "Giving external agents access to Xcode"; `xcrun mcp-server --help` in Xcode 27.3 | Apple; Observed |
 | Snapshot mode with fixture store, light and dark, `screencapture -l` | bama `new-mac-app/template/.../Snapshot.swift` | Single + skill |
 | swift-snapshot-testing limits on macOS | its source (`#if os(iOS) || os(tvOS)` for SwiftUI), issues #305, #428 | Source |
-| Xcode MCP tools need Xcode running | Apple, "Giving external agents access to Xcode"; `xcrun mcpbridge` present in Xcode 27.3 | Apple |
 | Peekaboo | openclaw/Peekaboo 4.9.x (2026-12) | Official repo |
-| Apple skills export command | `xcrun agent skills export --help` in Xcode 27.3 | Observed |
-| Code snippets in these references compile | `swiftc -typecheck -swift-version 6` against the macOS SDK in Xcode 27.3 (render, materials wrapper, login item, permissions, widget reload) | Observed; not run |
+| Codex shows agents only skill names, not descriptions | `codex debug prompt-input` with codex-cli 0.177.4 | Observed; **dated** |
 
 ## Not Adopted
 
@@ -133,4 +191,5 @@ Apple's Xcode skills, AvdLee, Dimillian, twostraws, bama.
 | A 250-line file limit in lint | mature projects disable length rules |
 | A shared remote UI component package | apps differ in theme; components are copied into each project instead |
 | Periphery as a required gate | open-source repository archived in 2026; now a commercial product, free for personal use; optional |
-| swift-snapshot-testing as the visual check | see Verification above |
+| swift-snapshot-testing as the visual check | see Tooling above |
+| `find-identity -v` to confirm the self-signed identity | hides untrusted identities, which is every self-signed one |
