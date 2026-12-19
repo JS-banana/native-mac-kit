@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh.md)
 
-An agent skill for building native macOS apps in Swift with Claude Code, Codex, and other coding agents. It guides the agent through the whole life of an app: designing a new one, taking over an existing project, adding features, changing requirements after release, and signing and shipping updates. That includes a release path that needs **no paid Apple Developer account**.
+An agent skill for building native macOS apps in Swift with Claude Code, Codex, and other coding agents. It guides the agent through the whole life of an app: designing a new one, taking over an existing project, adding features, changing requirements after release, and signing and shipping updates. Its rules follow Apple's documentation and practices shared by mature open-source Mac apps, and the [evidence log](references/evidence.md) records where each rule comes from and when it was last checked.
 
 It's meant for people who don't know Swift well and build Mac apps mainly through an agent.
 
@@ -21,7 +21,7 @@ Claude Code loads the skill when a task calls for it, and you can also run `/nat
 - **Add a feature** ("Add a menu bar item", "Add a desktop widget"): builds small changes directly and plans larger ones first, listing the entry points, data, and invariants they touch.
 - **Change requirements** ("Change the data model for history"): traces every affected screen, stored data, and setting, writes the migration, and tests upgrading from the last public release.
 - **Use Apple frameworks** ("Sync with Reminders", "Add a Shortcuts action"): checks accounts, sandboxing, permission prompts, and what happens when access is denied, before writing code.
-- **Sign and ship** ("I don't have a paid account. Set up auto-updates and GitHub releases"): sets up a self-signed certificate so permissions survive updates, Sparkle auto-updates, GitHub Actions builds, and release checks.
+- **Sign and ship** ("Set up auto-updates and GitHub releases"): uses Developer ID and notarization if you have a paid Apple Developer account. Without one, it signs with a self-signed certificate so permissions survive updates; users approve the app once on first launch, and widgets in these builds are still unverified. Either way, it sets up Sparkle auto-updates, GitHub Actions builds, and release checks.
 
 Verification scales with the risk of each change and relies on running the app, not reading code: builds, logic tests, offscreen screenshots in light and dark mode, and hands-on checks in an isolated dev build. The skill tells you what it couldn't verify.
 
@@ -32,14 +32,6 @@ This skill covers native behavior and engineering. It leaves the rest to skills 
 - **SwiftUI idioms and performance**: Apple's `swiftui-specialist`, which ships with Xcode 27. Export it with `xcrun agent skills export --output-dir <skills-dir> --replace-existing`.
 - **Swift concurrency**: [Swift Concurrency Agent Skill](https://github.com/AvdLee/Swift-Concurrency-Agent-Skill) by Antoine van der Lee.
 - **Visual design**: [design-taste](https://github.com/JS-banana/jkk-skills/tree/main/skills/design-taste).
-
-## Where the rules come from
-
-The rules draw on Apple's documentation and Xcode templates, practices shared by mature open-source Mac apps (Stats, Maccy, CodeEdit, NetNewsWire, tinycast, macshot, and others), and tests on a real Mac. The [evidence log](references/evidence.md) records each rule's source, how many mature projects follow it, and when it was last checked. Findings that change between macOS releases, such as signing, Gatekeeper, and widgets, are flagged there for re-checking.
-
-## Status
-
-The kit is documentation only for now. Starter templates and release scripts will be extracted from a real project when the next app starts. Whether desktop widgets work without a paid account is still open: community reports conflict, and a controlled test is pending. See [Widgets](references/widgets.md).
 
 ## License
 
