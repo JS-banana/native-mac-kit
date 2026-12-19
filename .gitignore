@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.pyc
+.build/
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# 开发工作区（需求/设计/调研/素材），仅本地保留
+docs/
+
+# agent 上下文文件，仅本地保留
+AGENTS.md
+CLAUDE.md
