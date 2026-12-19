@@ -46,7 +46,8 @@ version that matters and record the result in
   the same Team ID (Apple, "Configuring app groups"), which in practice
   means a paid account.
 - Interactive widgets use `Button` and `Toggle` with App Intents (macOS 14
-  and later). `perform()` runs in the extension process by default, so the
+  and later). The intent type belongs to both the app and the extension
+  targets. `perform()` runs in the extension process by default, so the
   state it changes must live where both processes can reach it; the system
   reloads the timeline after `perform()` returns.
 

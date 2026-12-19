@@ -83,9 +83,10 @@ that shows stored data, a permission a helper needs) loads each one.
   short plan in the project's docs: what the user sees, entry points
   touched, data and migration, invariants that must hold, and how it will
   be verified. Then build it in slices that each run.
-- **Compatibility-affecting** (any change that touches data or settings
-  users already have): a complex change plus an upgrade test from the last
-  public version with real-shaped data.
+- **Compatibility-affecting** (changes the format or meaning of stored data
+  or settings, a file or URL contract, or a behavior users rely on daily): a
+  complex change plus an upgrade test, with real-shaped data, from the build
+  users actually have.
 
 ## Defaults for New Code
 
@@ -103,9 +104,10 @@ these defaults as a separate, explicit change, never as a side effect.
   arbitrary file access, and some helpers do not work inside it. Widgets
   and other app extensions are always sandboxed.
 - Swift 6 language mode with main-actor default isolation (Xcode's template
-  default). Keep work on the main actor until measurement shows it blocks
-  the UI; then move that work to a nonisolated async function, an actor, or
-  a helper process.
+  default) and approachable concurrency. Keep work on the main actor until
+  measurement shows it blocks the UI; then mark that work `@concurrent`,
+  move it into an actor, or into a helper process. A plain `nonisolated
+  async` function runs on its caller's actor under these settings.
 - One `@MainActor @Observable` root model owns the feature models; views
   receive the feature model they use through the environment. No
   dependency-injection framework, no TCA, no new `ObservableObject`.

@@ -48,7 +48,10 @@ Xcode skills, AvdLee, Dimillian, twostraws, bama.
 | Accessibility control of other apps is incompatible with the sandbox | Apple App Sandbox documentation; Apple DTS forum reply 794253 (via review) | Apple |
 | Main-actor default isolation | Xcode 27.3 `App Base.xctemplate` sets `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`; Maccy app target | Apple + Single |
 | Swift 6 language mode | Maccy (6.0), NetNewsWire (6.2, warnings as errors), tinycast (6, complete checking); Stats, Ice, CodeEdit, Loop still on 5 | Shared 3 |
-| "Approachable Concurrency" setting is inert under Swift 6 | Xcode 27.3 `Swift.xcspec`: condition limits it to Swift 4, 4.2, 5 | Apple; Observed |
+| Approachable concurrency under Swift 6; `@concurrent` to leave the caller's actor | Xcode 27.3 `Swift.xcspec`: `SWIFT_APPROACHABLE_CONCURRENCY` is the default for `NonisolatedNonsendingByDefault` and `InferIsolatedConformances`; `@concurrent` typechecks with Swift 6 and main-actor isolation; Maccy enables it | Apple + Observed + Single |
+| Project and target settings override an xcconfig at the same level; confirm with `-showBuildSettings` | Apple, "Configuring the build settings of a target" (via review) | Apple |
+| `#available` does not let an older SDK compile new symbols; record minimum SDK separately | Swift language behavior; runner images default to Xcode 26.6 or 27.1 (via review) | Apple + Official docs |
+| Do not name a shell variable `status` | zsh: "read-only variable: status"; the helper tested under zsh and `bash -eo pipefail` | Observed |
 | Root `@Observable` model; views read feature models from the environment | Apple `swiftui-specialist` dataflow (prefer `@Observable`); tinycast AGENTS.md (views reach feature coordinators through the environment, not AppCore); Maccy uses `AppState.shared` instead | Apple + Single |
 | No DI framework, no TCA | none of 6 mid-size apps use either | Shared 6 |
 | Feature folders | CodeEdit `Features/`, tinycast `Features/<X>/{Model,Service,UI}` | Shared 2 |
@@ -71,7 +74,9 @@ Xcode skills, AvdLee, Dimillian, twostraws, bama.
 |---|---|---|
 | Settings in UserDefaults or Defaults | 10 of 13 apps; Defaults in Loop, DockDoor, MeetingBar, Maccy | Shared 10 |
 | Versioned one-time settings migrations | Ice `MigrationManager`, Loop `DataPatcher`, reminders-menubar version key | Shared 3 |
-| JSON with format version and tolerant decoding | DockDoor `formatVersion`; macshot `LenientDecoding.swift` with tests | Shared 2 |
+| JSON with format version | DockDoor `formatVersion` | Single |
+| Tolerant decoding only for regenerable data; user records kept raw or read-only | macshot `LenientDecoding.swift` drops bad history elements; a full save after a partial decode would delete user records (review round 2) | Single + Constraint |
+| Never copy a live SQLite database; use the backup API or `VACUUM INTO` | SQLite "Write-Ahead Logging" and "Online Backup API" pages; reviewer test: copying the main file lost a committed row, the online backup kept it | Official docs + Field |
 | GRDB `DatabaseMigrator`, never edit shipped migrations | CodeEdit `EditorStateRestoration.swift` | Single |
 | SQLite for larger data | NetNewsWire (FMDB), CodeEdit (GRDB), tinycast (system SQLite), Stats (own store) | Shared 4 |
 | SwiftData only with versioned schemas | Maccy uses SwiftData without a migration plan and `fatalError`s on open failure | Single (counter-example) + Inference |
@@ -79,7 +84,7 @@ Xcode skills, AvdLee, Dimillian, twostraws, bama.
 | Keep precious data on failure; validate imports | Rectangle config import (symlink and writability checks, timestamped copy); macshot tolerant decoding | Shared 2 + Inference |
 | Core Data and Realm absent | grep across 13 apps | Observed |
 | `os.Logger` with subsystem and categories | NetNewsWire, CodeEdit, Ice, MeetingBar, DockDoor, macshot, tinycast | Shared 7 |
-| Security-scoped bookmarks for user-chosen folders in the sandbox | Apple App Sandbox file access documentation | Apple |
+| Security-scoped bookmarks and the read-write user-selected entitlement for user-chosen folders in the sandbox | Apple App Sandbox file access documentation; Xcode template grants read-only | Apple + Observed |
 
 ## Windows
 
@@ -105,7 +110,7 @@ Xcode skills, AvdLee, Dimillian, twostraws, bama.
 | `SMAppService.mainApp` directly | 17 of 30; LaunchAtLogin-Modern in 3 (last release 2023-12); old LaunchAtLogin archived 2024-06 | Shared 17/30 |
 | KeyboardShortcuts for user-set hotkeys | 8 of 30 (3.1.0, 2026-09-11); Carbon `RegisterEventHotKey` in 7; `CGEventTap` in 9 | Shared 8/30 |
 | Permission check, poll, deep link | `AXIsProcessTrusted` in 13 of 30; `CGPreflightScreenCaptureAccess` in 7; Ice `Permission.swift` | Shared 13/30 for checks; Single for the full flow |
-| Per-app Accessibility on macOS 27.3 | SDK header `AXUIElement.h`: `kAXTrustedCheckOptionTargetBundleIdentifier`, `kAXTrustedCheckTargetAllApplications`, "the result is advisory", `kAXErrorAPIDisabled`; Apple developer news | Apple; Observed; **dated** |
+| Per-app Accessibility on macOS 27.3; its keys need the 27.3 SDK to build | SDK header `AXUIElement.h`: `kAXTrustedCheckOptionTargetBundleIdentifier`, `kAXTrustedCheckTargetAllApplications`, "the result is advisory", `kAXErrorAPIDisabled`; Apple developer news | Apple; Observed; **dated** |
 | Swift 6 rejects `kAXTrustedCheckOptionPrompt` | `swiftc -swift-version 6`: "reference to var 'kAXTrustedCheckOptionPrompt' is not concurrency-safe" | Observed |
 | Grants follow the designated requirement | Apple TN3127, TN2206; a self-signed build's requirement observed as `identifier ... and certificate leaf = H"..."`, an ad-hoc build's as `cdhash H"..."` | Apple + Observed |
 | Two keychain models; the data protection keychain needs access-group entitlements | Apple TN3137 (read by the reviewer; the page needs JavaScript) | Apple |
@@ -118,10 +123,12 @@ Xcode skills, AvdLee, Dimillian, twostraws, bama.
 |---|---|---|
 | Free accounts lack iCloud, push, Sign in with Apple, time-sensitive notifications, Associated Domains | Apple capability table and membership comparison | Apple; **dated** |
 | EventKit access levels and keys | Apple "Accessing the event store"; SDK `EKEventStore.h` | Apple |
-| Calendars entitlement for sandboxed or hardened-runtime targets | Apple entitlement page | Apple |
+| Calendars entitlement for sandboxed or hardened-runtime targets; the same for Contacts, Location, Photos | Apple entitlement pages; Apple "Configuring the hardened runtime" | Apple |
+| Write-only EventKit access cannot read events back; new items lack an identifier until saved | SDK `EKEvent.h`, `EKCalendarItem.h`; Apple "Accessing the event store" (via review) | Apple |
 | A missing usage string returns denied without a prompt | crumble PR #3, quicksnap #4 | Field |
 | Reminders and calendar apps keep old and new keys with `#available` | reminders-menubar `RemindersService.swift`, MeetingBar `EventKitEventStore.swift` | Shared 2 |
-| Idempotent sync with EventKit | general sync practice | Inference |
+| Idempotent full-access sync; pending records instead of retries for write-only | general sync practice | Inference |
+| Widget intents belong to both the app and the extension targets | Apple "Adding interactivity to widgets and Live Activities" (via review) | Apple |
 | Local notifications under ad-hoc signing | burnrate PR #98 (identifier must match), orca PR #12210 (works), t3code PR #44258 (not allowed, macOS 26.6.2) | Field; conflicting |
 | App Intents need Xcode-built metadata | deansasek/library #363, marspater/NewsApp-macOS #748 | Field |
 | Extensions must be sandboxed | Apple forum 718589 (pluginkit rejects unsandboxed Finder Sync and Quick Look); rmount #61 on macOS 26 | Field |
@@ -165,7 +172,8 @@ Xcode skills, AvdLee, Dimillian, twostraws, bama.
 | Library validation: Apple-signed or same Team ID | Apple `disable-library-validation` entitlement page; Sparkle documentation | Apple + Official docs |
 | Sparkle EdDSA, keys, `generate_appcast`, `--ed-key-file -` | sparkle-project.org documentation and 2.2.2 notes | Official docs |
 | Sparkle accepts EdDSA or a code-signature match; clears quarantine | Sparkle 2.11.0 `SUUpdateValidator.m`, `SUCodeSigningVerifier.m`, `SUPlainInstaller`; discussion #2964 | Source |
-| Key rotation possible with a stable self-signed certificate | same source path (reviewer and earlier research) | Source; **Pending** in practice |
+| Key rotation possible with a stable self-signed certificate, unless `SUVerifyUpdateBeforeExtraction` is on (its fallback needs Developer ID) | Sparkle 2.11.0 `SUUpdateValidator.m`; Sparkle customization docs | Source; **Pending** in practice |
+| Drafts are not "latest"; test updates with a test feed before publishing | GitHub REST "Get the latest release" (via review) | Official docs |
 | `sign_update` only prints a signature | Sparkle `sign_update/main.swift` (via review) | Source |
 | Sandboxed Sparkle needs the installer launcher, mach-lookup, and the downloader service without the network entitlement | Sparkle sandboxing guide | Official docs |
 | Sparkle in 4 of 6 mid-size apps; also macshot, DockDoor, Atoll, Rectangle | dependency files | Shared |

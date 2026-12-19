@@ -24,7 +24,7 @@ and record them in the plan:
 | iCloud (CloudKit, documents, key-value), push, Sign in with Apple, time-sensitive notifications, Associated Domains | Not available | Paid program |
 | Calendar and Reminders (EventKit) | Works | Usage strings; sandboxed or hardened-runtime targets add the calendars entitlement |
 | Local notifications | Mixed reports | Real app bundle whose signing identifier equals the bundle identifier; test on the release build |
-| Contacts, Location, Photos | Should work; few examples | Usage strings; sandbox entitlements when sandboxed |
+| Contacts, Location, Photos | Should work; few examples | Usage strings; the matching `personal-information` entitlement when the target is sandboxed or uses the hardened runtime |
 | App Intents, Shortcuts, Spotlight | Works when built with Xcode | Xcode generates `Metadata.appintents`; a bare `swift build` does not |
 | URL scheme, Services menu, AppleScript | Works | Info.plist declarations |
 | Quick Look and Finder Sync extensions | Reported to load when ad-hoc signed | Extension sandboxed; the user may need to enable it |
@@ -52,9 +52,14 @@ macOS 14 split access levels:
 - A missing usage string makes the request return denied without a prompt.
 - Sandboxed or hardened-runtime targets add
   `com.apple.security.personal-information.calendars`.
-- Store a link between your record and the EventKit item before writing to
-  EventKit, so a crash between the two can be reconciled; syncing the same
-  state twice should write nothing the second time.
+- **Write-only (adding events)**: the app cannot read events back, and a new
+  item has no identifier until it is saved. Record a local pending
+  operation before saving; if the outcome is unknown after a crash, mark it
+  for the user instead of saving again, which would create a duplicate.
+- **Full-access sync**: save, then store the item's identifier with your
+  record; reconcile by refetching, since identifiers can change when the
+  user's calendars sync. Syncing an unchanged state a second time should
+  write nothing.
 - Listen for `EKEventStoreChanged` and refetch; items can change on the
   user's phone at any time.
 
@@ -69,10 +74,13 @@ macOS 14 split access levels:
 
 ## App Intents and Shortcuts
 
-- Define intents in the app target; `AppShortcutsProvider` there too.
+- App Shortcuts and intents the app performs live in the app target, with
+  `AppShortcutsProvider`.
+- An intent used by an interactive widget (`Button(intent:)`) must be a
+  member of both the app and the widget extension targets; by default it
+  runs in the extension process and changes data through the data owner
+  ([Data](data.md#ownership-and-writes)).
 - Build with Xcode (or `xcodebuild`), which extracts the intent metadata.
-- Intents that run in an extension process (interactive widgets) change
-  data through the data owner ([Data](data.md#ownership-and-writes)).
 
 ## Extensions Other Than Widgets
 

@@ -53,11 +53,14 @@ WORK=$(mktemp -d) && chmod 700 "$WORK"
   -addext "keyUsage=critical,digitalSignature" \
   -addext "extendedKeyUsage=critical,codeSigning"
 /usr/bin/openssl pkcs12 -export -inkey "$WORK/key.pem" -in "$WORK/cert.pem" \
-  -name "$NAME" -out "$WORK/signing.p12"          # prompts for an export password
+  -name "$NAME" -out "$WORK/signing.p12"
 security import "$WORK/signing.p12" -k ~/Library/Keychains/login.keychain-db \
-  -T /usr/bin/codesign                              # prompts for the password; no -A
+  -T /usr/bin/codesign
 security find-identity -p codesigning | grep "$NAME"
 ```
+
+`pkcs12 -export` asks for an export password and `security import` asks
+for it again; there is deliberately no `-A`.
 
 - Use the system `/usr/bin/openssl` (LibreSSL). A Homebrew OpenSSL 3 or
   later writes a `.p12` that `security import` rejects ("MAC verification
@@ -96,7 +99,10 @@ Pick one path per project and write it in its AGENTS.md:
 
 - **Xcode signs (Xcode projects).** Import the identity first, set
   `CODE_SIGN_STYLE = Manual` and `CODE_SIGN_IDENTITY = <name>` for Release
-  in the xcconfig, then `xcodebuild archive`. Xcode signs every target with
+  in the xcconfig, confirm the final values with `xcodebuild
+  -showBuildSettings` (settings stored in the target win over the config;
+  see [Project setup](project-setup.md#build-settings)), then
+  `xcodebuild archive`. Xcode signs every target with
   its own entitlements in the right order. Take the app from
   `<archive>.xcarchive/Products/Applications/`.
 - **Script signs (Swift package bundles, or builds made with
@@ -147,10 +153,14 @@ notarization) or keep it and add
   After installing, Sparkle removes the quarantine attribute, so updates do
   not trigger Gatekeeper again.
 - **Losing the EdDSA key**: with ad-hoc builds there is no recovery; users
-  reinstall by hand. With a stable self-signed certificate, the
-  code-signature path in Sparkle's source allows shipping an update with a
-  new key (unverified in practice; test before relying on it). Back up the
-  key either way.
+  reinstall by hand. With a stable self-signed certificate, Sparkle's
+  normal validation path can accept an update whose code signature
+  satisfies the installed app's requirement and whose archive verifies with
+  the new key in the new app. That path is closed when the installed app
+  enables `SUVerifyUpdateBeforeExtraction`, whose fallback requires a
+  matching Developer ID. Before attempting recovery, read the shipped
+  version's Sparkle settings, then prove the update from that exact shipped
+  build. Back up the key either way.
 - A sandboxed app needs Sparkle's installer launcher service and
   mach-lookup exceptions, plus the downloader service when it lacks the
   outgoing-network entitlement (Sparkle's sandboxing guide). A
@@ -171,7 +181,8 @@ On a version tag:
    `shasum -a 256 <App>-<version>.zip <App>-<version>.dmg > SHA256SUMS`.
 5. `gh release create v<version> <zip> <dmg> appcast.xml SHA256SUMS --draft --notes-file <notes>`.
 6. A person accepts the draft (below), then publishes it; optionally bump
-   the Homebrew tap.
+   the Homebrew tap. A draft is not "latest", so the production feed keeps
+   pointing at the previous release until publishing.
 
 Keep the signing and Sparkle secrets in a GitHub environment that only the
 default branch and release tags can use.
@@ -188,16 +199,22 @@ macOS jobs at once.
 
 ## Release Acceptance
 
-On the draft's exact files, before publishing:
+Three stages, each on the same files:
 
-- Checksums match `SHA256SUMS`.
-- Clean first install from the DMG on a Mac or user account that never had
-  the app: Gatekeeper steps as documented, first launch, core flow.
-- Update from the last public version through the real feed: the update
-  installs, data and settings survive, privacy grants and keychain access
-  still work, widgets show the new build.
-- After publishing, the "latest" download and feed URLs serve the new
-  files.
+1. **Draft files, before publishing**: checksums match `SHA256SUMS`;
+   a clean first install from the DMG on a Mac or user account that never
+   had the app goes through the documented Gatekeeper steps, launches, and
+   runs the core flow.
+2. **Update path, before publishing**: install the previous version the
+   user actually has (the last public release, or for a never-published app
+   the last build in use), point it at a test feed that lists the draft's
+   archive (a local `appcast.xml` served for the test), and update. Data
+   and settings survive, privacy grants and keychain access still work,
+   widgets show the new build. The very first release has no update path to
+   test.
+3. **After publishing**: the "latest" download and feed URLs serve the new
+   files, and an installed previous version finds the update through the
+   production feed.
 
 ## Homebrew
 

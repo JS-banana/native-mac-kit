@@ -73,7 +73,10 @@ identifier, an array, or `kAXTrustedCheckTargetAllApplications`) to
 about the targets not yet allowed. The result is advisory: each request to
 another app can still fail with `kAXErrorAPIDisabled`, and access can change
 at any time. Handle that error on every call, never cache the check, and
-guard the new keys with `#available(macOS 27.3, *)`.
+guard the new keys with `#available(macOS 27.3, *)`. The keys exist only in
+the macOS 27.3 SDK: using them raises the build requirement to Xcode 27.3,
+and CI must select that Xcode explicitly, since `#available` does not help
+an older SDK compile them.
 
 Pattern (Ice's `Permission.swift` is a good model):
 

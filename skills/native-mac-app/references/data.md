@@ -32,6 +32,10 @@ introduce them into a new app.
   XPC, App Intent handled by the app) or writes a request the owner applies.
 - Write files atomically (`data.write(to: url, options: .atomic)`); use WAL
   mode for SQLite. Commit before telling the user an action succeeded.
+- Never copy a live SQLite file: committed transactions may still sit in
+  the `-wal` file. Back up or move a database with SQLite's backup API
+  (GRDB's `backup(to:)`) or `VACUUM INTO`, or close every connection first,
+  then check the copy's records, not just that it opens.
 
 ## Versions and Migrations
 
@@ -39,8 +43,12 @@ introduce them into a new app.
   migration step from the stored version to the current one, idempotently,
   then save the new version.
 - **JSON files**: a `formatVersion` field; decode old versions explicitly.
-  Decode tolerantly: a missing field falls back to a default, a bad element
-  is skipped and logged, never the whole file.
+  A missing optional field falls back to a default. For regenerable data, a
+  bad element may be skipped and logged. For the user's own records, an
+  element that fails to decode is kept as raw JSON and written back
+  unchanged, or the store opens read-only until it is repaired; a full save
+  must never drop records the app could not read. Test it: corrupt one
+  record, edit another, save, reopen, and check that both are still there.
 - **SQLite (GRDB)**: register migrations in order with
   `DatabaseMigrator`; never edit or delete a migration that has shipped.
 - **SwiftData**: version schemas from the first public release; a store
@@ -48,7 +56,9 @@ introduce them into a new app.
   rescue.
 - **Tests**: keep a fixture of each shipped format and test migrating each
   one to the current version. A compatibility-affecting change also runs an
-  upgrade from the last public build with real-shaped data.
+  upgrade from the build users actually have (the last public release, or
+  for a never-published app the last build in use, or a historical commit)
+  with real-shaped data.
 
 ## When Opening Fails
 
@@ -70,11 +80,14 @@ later release. Test it from a real older install.
 ## Sync Without iCloud
 
 Without a paid account there is no CloudKit. Options: a folder the user
-picks (iCloud Drive, Dropbox) holding the app's files, written atomically
-and reread on change; or a server the user controls. A sandboxed app keeps
-access to a user-chosen folder with a security-scoped bookmark
-(`bookmarkData(options: .withSecurityScope, ...)`,
-`startAccessingSecurityScopedResource()`). Two Macs writing the same file
+picks (iCloud Drive, Dropbox) holding exported snapshots or record files,
+written atomically and reread on change, never a live SQLite database; or a
+server the user controls. A sandboxed app needs the read-write
+user-selected files entitlement (the template grants read-only), keeps
+access with a security-scoped bookmark
+(`bookmarkData(options: .withSecurityScope, ...)`), recreates it when it
+goes stale, and pairs every `startAccessingSecurityScopedResource()` with
+`stopAccessingSecurityScopedResource()`. Two Macs writing the same file
 need a conflict rule before the feature ships.
 
 ## Logging

@@ -31,11 +31,35 @@ Put shared settings in an `.xcconfig` so they are reviewable as text.
 ```
 SWIFT_VERSION = 6.0
 SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor   // Xcode's template default; test targets may stay nonisolated
+SWIFT_APPROACHABLE_CONCURRENCY = YES
 MACOSX_DEPLOYMENT_TARGET = 14.0             // @Observable needs macOS 14
 ```
 
-Xcode 27.3 applies the "Approachable Concurrency" setting only in Swift 5
-mode; it changes nothing under Swift 6.
+Under Swift 6, `SWIFT_APPROACHABLE_CONCURRENCY` still supplies the default
+for two upcoming features, including `NonisolatedNonsendingByDefault`: a
+`nonisolated async` function then runs on its caller's actor. Work that must
+leave the main actor is marked `@concurrent` or moved into an actor, and the
+move is confirmed by measurement.
+
+**Check what actually applies.** Settings stored in the project or target
+override an `.xcconfig` at the same level, so an existing project may keep
+`SWIFT_VERSION = 5.0` or automatic signing despite the config file. Confirm
+the final values before relying on them:
+
+```sh
+xcodebuild -showBuildSettings -scheme <App> -configuration Release \
+  | grep -E "SWIFT_VERSION|SWIFT_DEFAULT_ACTOR_ISOLATION|SWIFT_APPROACHABLE_CONCURRENCY|CODE_SIGN_(STYLE|IDENTITY)|ENABLE_APP_SANDBOX|ENABLE_HARDENED_RUNTIME"
+```
+
+Remove the conflicting values from the target's build settings in Xcode
+rather than adding more overrides.
+
+**SDK and system versions.** Record two numbers in AGENTS.md: the oldest
+macOS the app runs on (`MACOSX_DEPLOYMENT_TARGET`) and the oldest SDK, that
+is the Xcode version, it builds with. `#available` checks the running
+system; it does not make an older SDK know a newer symbol, so a feature that
+uses new SDK symbols raises the build requirement, and CI selects that
+Xcode explicitly.
 
 **Development identity.** The Debug configuration uses its own bundle
 identifier (`<id>.dev`), display name (`<App> Dev`), and URL scheme, so it
@@ -137,18 +161,20 @@ only for a named gap that system APIs cannot close.
 
   ```sh
   set -o pipefail
-  run() { # run <log> <command...>: keep the full log, print a summary, return the command's status
+  # run <log> <command...>: keep the full log, print a summary, return the command's status
+  run() {
     log="$1"; shift
-    if "$@" > "$log" 2>&1; then status=0; else status=$?; fi
+    if "$@" > "$log" 2>&1; then rc=0; else rc=$?; fi
     { grep -E "error:|warning:|Test (Suite|Case).*(passed|failed)|\*\* .* \*\*" "$log" || true; } | tail -50
-    return "$status"
+    return "$rc"
   }
   run test.log    xcodebuild test  -scheme <App> -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
   run release.log xcodebuild build -scheme <App> -configuration Release -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
   ```
 
-  Checked under GitHub Actions' default `bash -eo pipefail`: a quiet
-  success passes, a failing build stops the step with its own exit status.
+  Checked under GitHub Actions' default `bash -eo pipefail` and under zsh:
+  a quiet success passes, a failing build returns its own exit status. (Do
+  not name the variable `status`; it is read-only in zsh.)
   The Release build catches strict-concurrency errors that Debug lets
   through. Select the Xcode version explicitly in the workflow and upload
   the logs as artifacts on failure. Runner labels change; see

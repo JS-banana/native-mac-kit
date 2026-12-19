@@ -6,20 +6,27 @@ Understand both before changing code.
 
 ## Take Over: Safe Baseline
 
-Do these before the first edit, and stop to report if any fails:
+Read before running anything that can execute app code:
 
-1. **Build and test** with the project's own commands; record the result
-   as the baseline so later failures are attributable.
-2. **Find every place the app writes**: databases and files (search for
+1. **Find every place the app writes**: databases and files (search for
    `applicationSupportDirectory`, `FileManager`, store URLs),
    `UserDefaults` suites, App Group containers, keychain items, caches,
    login items, URL schemes, network accounts, and external services such
    as Calendar or Reminders.
-3. **Prove isolation before running anything**: a development build must
-   not open the user's real data. A different bundle identifier alone does
-   not isolate explicit paths, shared suites, keychain queries, or synced
-   folders. When a path cannot be redirected, do not run that code; read it.
-4. **Note the signing and release setup**: identity, entitlements, sandbox
+2. **Find what runs app code**: launch-time migrations, test targets hosted
+   in the app (`TEST_HOST`, UI tests), build phase scripts, and schemes'
+   launch arguments.
+3. **Prove isolation**: a development build must not open the user's real
+   data. A different bundle identifier alone does not isolate explicit
+   paths, shared suites, keychain queries, or synced folders. When a path
+   cannot be redirected, verify that code by reading and by tests that do
+   not touch it.
+4. **Record the baseline**: compile, and run tests that are pure or proven
+   isolated, with the project's own commands. A failing build or test is a
+   recorded fact, not a stop sign; when the task is to fix it, that failure
+   is the starting point. Stop only when continuing could touch real data,
+   an external account, or the installed copy.
+5. **Note the signing and release setup**: identity, entitlements, sandbox
    per target, update feed, and how the installed copy was built.
 
 ## The Architecture Map
@@ -53,7 +60,7 @@ Update the map whenever a change alters a flow, a store, or an invariant.
 |---|---|---|
 | Simple | One surface; existing patterns; no new stored data, permission, target, process, or release change | Read the flow in the map |
 | Complex | New or changed stored format; new permission or Apple framework; new target or surface; background work; cross-process data; signing or release change | A short plan in docs: what the user sees, entry points touched, data and migration, invariants, verification |
-| Compatibility-affecting | Touches data, settings, or behavior users already have | The plan, plus an upgrade test from the last public version |
+| Compatibility-affecting | Changes the format or meaning of stored data or settings, a file or URL contract, or a behavior users rely on daily | The plan, plus an upgrade test from the build users actually have (last public release; for a never-published app, the last build in use or a historical commit) |
 
 Follow the app's existing patterns even where they differ from this skill's
 defaults. If a pattern is harmful (data loss, crashes, security), report it
