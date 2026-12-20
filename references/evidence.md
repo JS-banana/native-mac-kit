@@ -1,7 +1,8 @@
 # Evidence
 
-Checked 2026-12-19 against macOS 27.2, Xcode 27.3 (macOS 27.3 SDK), and
-each project's default branch on that date. Re-check rows marked **dated**
+Unless a section gives a later date, checks used macOS 27.2, Xcode 27.3
+(macOS 27.3 SDK) and each project's default branch on 2026-12-19.
+Re-check rows marked **dated**
 before relying on them for a release. Raw research notes live outside the
 skill, in the repository's working documents.
 
@@ -187,6 +188,19 @@ Xcode skills, AvdLee, Dimillian, twostraws, bama.
 | Sparkle in 4 of 6 mid-size apps; also macshot, DockDoor, Atoll, Rectangle | dependency files | Shared |
 | Homebrew: official casks failing Gatekeeper disabled 2026-09-01; `--no-quarantine` unavailable since 6.0; taps unchecked; full-name install; `postflight_steps`; Ruby `postflight` deprecated in 7.0 | brew.sh 5.0, 6.0, 7.0 posts; PR #23363; discussion #6482; Taps docs; AeroSpace cask | Official docs; **dated** |
 | Runner labels, dates, and plan limits | actions/runner-images README, issue #15456; GitHub Actions limits | Official docs; **dated** |
+
+## Native previews and motion
+
+Checked 2026-12-20 on macOS 27.2, Xcode 27.3 and macOS SDK 27.3.
+The example dimensions are choices for comparing candidates.
+
+| Rule | Basis | Strength |
+|---|---|---|
+| Choose preview fidelity by question. Reuse an existing plan and keep editable inputs, replay steps and observed results separate. | [Xcode previews](https://developer.apple.com/documentation/xcode/previewing-your-apps-interface-in-xcode) and the isolation and verification practices above. A drawing cannot exercise the target's window lifecycle or input. | Apple for previews, Constraint for workflow |
+| Compare icons offscreen at small sizes, including a template beside text | [App icons](https://developer.apple.com/design/human-interface-guidelines/app-icons), [template images](https://developer.apple.com/documentation/appkit/nsimage/istemplate), SDK `NSBitmapImageRep.h`, `NSGraphicsContext.h` and `NSGraphics.h`. Ran [preview-icons.swift](../scripts/preview-icons.swift) with one and three PNG/SVG pairs. Checked 2× dimensions, tint, cutouts and refusal to overwrite. | Apple + Observed, Constraint for fixtures |
+| Check the real item, its display and neighbors before claiming visibility or stability | SDK `NSStatusItem.h` documents that an obscured item can still report visible. [The menu bar](https://developer.apple.com/design/human-interface-guidelines/the-menu-bar) and [applicationIconImage](https://developer.apple.com/documentation/appkit/nsapplication/applicationiconimage). A separate process demonstrated temporary menu and Dock images, including an item initially hidden by overflow. | Apple + Observed, Inference for recapture, Constraint for isolation and privacy |
+| Verify SwiftUI and AppKit paths with reduced motion | [Motion](https://developer.apple.com/design/human-interface-guidelines/motion), [accessibilityReduceMotion](https://developer.apple.com/documentation/swiftui/environmentvalues/accessibilityreducemotion), [accessibilityDisplayShouldReduceMotion](https://developer.apple.com/documentation/appkit/nsworkspace/accessibilitydisplayshouldreducemotion). Confirmed in the SwiftUICore interface and SDK `NSAccessibility.h`. | Apple, Constraint for matching fixtures |
+| Use input appropriate to the behavior, capture the transition and check consecutive frames, interruption and idle cost separately | Local `screencapture` help for window and video options. Reviewed an existing 60 fps design movie frame by frame. [Energy Efficiency Guide](https://developer.apple.com/library/archive/documentation/Performance/Conceptual/power_efficiency_guidelines_osx/Timers.html) on wakeups. The movie does not measure app performance. | Apple + Observed, Constraint for verification |
 
 ## Tooling
 

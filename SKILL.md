@@ -1,12 +1,12 @@
 ---
 name: native-mac-app
 description: >
-  Build, take over, change, and ship native macOS apps (Swift, SwiftUI,
-  AppKit): project setup, menu bar items, windows, widgets, stored data and
-  migrations, Apple frameworks and permissions, signing, Sparkle updates,
-  and releases. Use for Mac app work such as "做个菜单栏小工具", "接手这个
-  Mac 项目", "加桌面小组件", "改数据结构", "怎么签名发布". Not for iOS-only,
-  Electron, or Tauri apps, or SwiftUI idioms and visual design alone.
+  Build, take over, preview, verify, and ship native macOS apps in Swift,
+  SwiftUI and AppKit. Covers windows, menu bar and Dock previews, widgets,
+  data migrations, Apple frameworks, permissions, signing and updates.
+  Use for "做个菜单栏小工具", "看下 Mac 实机效果", "接手这个 Mac 项目",
+  "加桌面小组件" or "怎么签名发布". Excludes iOS-only, Electron, Tauri,
+  SwiftUI idioms alone and pure visual critique.
 license: MIT
 ---
 
@@ -31,9 +31,9 @@ Load these when installed instead of restating them:
   and again after each Xcode update. Without Xcode 27, use AvdLee's SwiftUI
   skill for SwiftUI.
 - **Swift concurrency**: AvdLee's Swift Concurrency skill.
-- **Visual quality** (spacing values, hierarchy, themes, motion, reviews):
-  design-taste. This skill owns native behavior and engineering; that one
-  owns how it looks and feels.
+- For UI work use `design-taste` when available to study references,
+  decide hierarchy, simplify controls and plan motion. This skill covers
+  native behavior, preview mechanics and evidence from the running Mac.
 - **API facts**: the current SDK headers, Xcode's documentation search, or
   developer.apple.com (sosumi.ai serves it as Markdown). Never rely on
   remembered APIs; the macOS SDK changes behavior between point releases.
@@ -55,6 +55,7 @@ release depends on them.
 |---|---|---|
 | A new app | Shape the product, choose surfaces and capabilities, set up the project, ship one working flow, then widen | [New app](references/new-app.md) |
 | An existing app, especially one the owner cannot read | Establish a safe baseline, a project map, and a gap list before changing anything | [Existing app](references/existing-app.md) |
+| A design preview, icon comparison or motion study | Keep proposals separate from production. Match evidence to the question. | [Native previews](references/verification.md#native-previews), [motion](references/verification.md#motion-on-mac) |
 | A feature or fix in an app | Classify the change, then follow its tier | [Change tiers](#change-tiers) |
 | A new surface in an app (menu bar item, widget, helper, settings) | Surface checklist, then the topic reference | [Existing app](references/existing-app.md#add-a-surface), plus the topic |
 | A late requirement change | Impact analysis across surfaces, stored data, settings, and docs | [Existing app](references/existing-app.md#late-requirement-changes) |
@@ -155,11 +156,13 @@ alternative:
 
 ## Working Method
 
-1. **Read what exists**: the project's AGENTS.md, architecture map, design
-   record, and the code paths involved. No map yet in an existing app: make
-   one first ([Existing app](references/existing-app.md)).
-2. **Name the situation and tier**, then load only the references above
-   that apply.
+1. **Identify the task.** A review stays read-only. A preview can use
+   an isolated drawing or fixture without changing the app. For a product
+   change, read the project's guidance, design record, architecture map and
+   code paths. Map an unfamiliar app first ([Existing app](references/existing-app.md)).
+2. **Choose the path.** Load the matching references and classify product
+   changes by tier. Resolve consequential visual choices early. For a
+   preview-only request, deliver the artifacts and their limits here.
 3. **Build through the defaults** or the project's own patterns. Prefer
    system frameworks; add a package only when it replaces substantial code
    and is maintained, after checking its latest release.

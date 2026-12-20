@@ -17,13 +17,14 @@ Claude Code loads the skill when a task calls for it, and you can also run `/nat
 ## What it helps with
 
 - **Start a new app** ("Build a menu bar app that shows CPU usage"): pins down the purpose, main actions, and states first, picks the form (menu bar, window, or widget), and checks capabilities and sandboxing. Then it sets up the project and gets one core flow working.
+- **Preview a design** ("Show me how these icons look on my Mac"). [Compare icons](references/verification.md#menu-bar-and-dock) at small sizes against light and dark backgrounds, then check actual menu bar and Dock placement. For motion, review a transition frame by frame and try the same action with Reduce Motion.
 - **Take over an app** ("Help me make sense of this Mac project"): before running anything, finds everywhere it writes data and makes sure dev builds and tests can't touch real data. Then it gives you a project map you can read and a list of the risks it found, and saves the map into the project's docs only once you agree.
 - **Add a feature** ("Add a menu bar item", "Add a desktop widget"): builds small changes directly and plans larger ones first, listing the entry points, data, and invariants they touch.
 - **Change requirements** ("Change the data model for history"): traces every affected screen, stored data, and setting, writes the migration, and tests upgrading from the last public release.
 - **Use Apple frameworks** ("Sync with Reminders", "Add a Shortcuts action"): checks accounts, sandboxing, permission prompts, and what happens when access is denied, before writing code.
 - **Sign and ship** ("Set up auto-updates and GitHub releases"): uses Developer ID and notarization if you have a paid Apple Developer account. Without one, it signs with a self-signed certificate so permissions survive updates; users approve the app once on first launch, and widgets in these builds are still unverified. Either way, it sets up Sparkle auto-updates, GitHub Actions builds, and release checks.
 
-Verification scales with the risk of each change and relies on running the app, not reading code: builds, logic tests, offscreen screenshots in light and dark mode, and hands-on checks in an isolated dev build. The skill tells you what it couldn't verify.
+Verification scales with the risk of each change. The agent distinguishes a design proposal from a render of real components, interactions in an isolated development build, and behavior observed on macOS. It reports what it tested and what remains unverified.
 
 ## Companion skills
 

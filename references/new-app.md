@@ -5,8 +5,9 @@ creating a project, and get one real flow running before widening.
 
 ## 1. Shape the Product
 
-Write a short brief in the project's docs (in the owner's language), one
-page at most:
+Capture the brief in the owner's language, up to a page. Reuse an
+existing plan when available. Keep discussion in chat until project
+writing is authorized.
 
 - **Job**: the one thing the app does for its user, in a sentence.
 - **Main moments**: the two or three situations where the user reaches for
@@ -20,8 +21,8 @@ page at most:
 - **Data**: what is stored, whether it is the user's own work (precious) or
   regenerable (caches, indexes), and how long it lives.
 
-Visual character, references, and the design record come from
-design-taste; this skill decides native behavior and engineering.
+For visual character and references, use `design-taste` when available.
+Tie each surface to a user action that can be demonstrated with fixtures.
 
 ## 2. Choose Surfaces
 
@@ -59,6 +60,15 @@ Extensions (widgets, Quick Look, Finder Sync, Share) are always sandboxed.
 Changing a shipped app's sandbox setting moves where its data lives; treat
 it as a compatibility-affecting change ([Data](data.md#moving-data)).
 
+## Preview consequential choices
+
+If the decision depends on a small icon, a change of window size, an
+inspector opening or a transition, use the smallest
+[native preview](verification.md#native-previews) that answers it. Compare
+a compact state with its expanded counterpart. Agree on what must stay
+recognizable or stationary and carry it into the first working flow.
+A routine change can go straight to the isolated development build.
+
 ## 4. Create the Project
 
 Follow [Project setup](project-setup.md): synchronized-folder Xcode project
@@ -86,6 +96,6 @@ a forced manual reinstall.
 
 ## 7. Leave the Records
 
-By the first release the project has: the brief, an architecture map
-([Existing app](existing-app.md#the-architecture-map)), the design record,
-and AGENTS.md. Each later change keeps them current.
+By the first release keep the brief, an [architecture map](existing-app.md#the-architecture-map),
+the agreed design decisions and AGENTS.md current. They may share a
+document. Link the approved reference and its verification steps once.

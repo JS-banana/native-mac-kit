@@ -41,9 +41,10 @@ after sleep, idle display cycles, and wrong popover sizes.
 - Use a template image (SF Symbol, or an image with `isTemplate = true`) so
   it adapts to the menu bar's appearance, and give it an accessibility
   description.
-- Live content (a number, a small graph) is drawn into the button's image or
-  title, updated only when the value changes; per-second redraws of a status
-  item cost visible CPU.
+- For a live title reserve space for representative values and unit
+  changes. Keep the mark's bounds fixed. Update the button only when its
+  displayed value changes. Check the [actual placement](verification.md#menu-bar-and-dock)
+  alongside the user's other items.
 - Left click toggles the panel; right click or Control-click may show a
   menu.
 
@@ -71,6 +72,7 @@ after sleep, idle display cycles, and wrong popover sizes.
 ## Dock Icon and Activation
 
 - A menu-bar-only app sets `LSUIElement` to `YES` in its Info.plist.
+  Test the Dock icon only in a state where the app should appear there.
 - Opening a regular window from it: `NSApp.setActivationPolicy(.regular)`,
   activate, show the window; when the last such window closes, return to
   `.accessory`. Without the switch, macOS may open the window behind other
