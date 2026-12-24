@@ -45,10 +45,14 @@ after sleep, idle display cycles, and wrong popover sizes.
   changes. Keep the mark's bounds fixed. Update the button only when its
   displayed value changes. Check the [actual placement](verification.md#menu-bar-and-dock)
   alongside the user's other items.
-- When space runs out, retain the configured items. Recompute layout
-  on `NSApplication.didChangeScreenParametersNotification` and when
-  the status button's window moves, resizes or changes screens. Recovery
-  must work without a click or a fresh sample. Decide [refresh demand](#resident-power-lock-and-visibility-scheduling)
+- When menu bar space runs out, collapse visually without dropping the
+  user's enabled metrics or labels from configuration. Recompute layout
+  on `NSApplication.didChangeScreenParametersNotification`,
+  `NSWorkspace.didActivateApplicationNotification` (which can change
+  app-menu width), and when the status button's window moves, resizes,
+  changes screens or changes occlusion state. Avoid sticky self-collapse
+  so recovery works without a click or a fresh sample. Decide
+  [refresh demand](#resident-power-lock-and-visibility-scheduling)
   separately.
 - Left click toggles the panel; right click or Control-click may show a
   menu.
@@ -81,8 +85,9 @@ controller in `popoverDidClose(_:)` only if still closed. Set a valid
 `contentViewController` before every `show`. Showing without one raises
 an exception.
 
-An `.accessory` app has no app menu. For shortcuts needed inside a
-panel or popover, bind them to its controls and test with focus there.
+An `.accessory` app has no menu bar. For shortcuts needed inside a
+panel or popover, bind them to its controls, ensure a `.nonactivatingPanel`
+can become key, and test with focus there.
 
 ## Dock Icon and Activation
 
@@ -97,14 +102,20 @@ handoff in the following order.
    the policy during the handoff. Clear the guard on success, failure
    or cancellation. Restore the intended policy when no regular
    windows or pending opens need it.
-3. Request dismissal. Treat `animates = false` as a hint. If ordering
-   matters, continue after confirmed closure and ignore superseded
-   requests. Handle a refused dismissal without losing input.
+3. Request dismissal. Use `performClose(_:)` when the delegate may veto
+   closure (and handle a refused dismissal without losing input), or
+   `close()` to force closure. Treat `animates = false` as a hint. If
+   ordering matters, continue after confirmed closure and ignore
+   superseded requests.
 4. Reuse the target window and deminiaturize it if needed. Only move it
-   to the current Space when the task calls for it. Avoid combining
-   `.moveToActiveSpace` with `.canJoinAllSpaces`. Restore any temporary
-   behavior after the transition. Use `makeKeyAndOrderFront(nil)` and
-   request activation. On macOS 14+, `NSApp.activate()` is cooperative.
+   to the current Space when the task calls for it. Never combine
+   `.moveToActiveSpace` with `.canJoinAllSpaces` (AppKit raises an
+   exception). Restore any temporary `collectionBehavior` only after the
+   window lands on the active Space, not immediately on the next line.
+   Use `makeKeyAndOrderFront(nil)` and request activation. On macOS 14+,
+   `NSApp.activate()` is cooperative—requesting activation during the
+   direct click is more reliable than deferring it to a late close
+   callback when another app was active.
    [Verify actual focus](verification.md#menu-bar-and-dock).
 
 ## Sheets and Scroll Indicators
@@ -114,9 +125,10 @@ handoff in the following order.
   the intended default and cancellation behavior.
 - Respect the preferred scrollbar style and allow for a gutter.
   `NSScroller.preferredScrollerStyle` depends on the user's setting
-  and, in automatic mode, the pointing devices. Use
-  `.scrollIndicators(.never)` only with an alternative way to scroll
-  and a visible indication of more content.
+  and, in automatic mode, the pointing devices. Prefer
+  `.scrollIndicators(.hidden)` (which still yields to a connected mouse
+  on macOS) over `.never`; use `.never` only with an alternative way to
+  scroll and a visible indication of more content.
 
 ## Resident Power, Lock, and Visibility Scheduling
 
@@ -130,9 +142,11 @@ independent download, sync or reminder.
   using `occlusionState`. Share fresh results and coalesce in-flight
   requests within the same scope.
 - **Power and session.** Register with `NSWorkspace.shared.notificationCenter`
-  for sleep and wake of both the Mac and its displays, plus session
-  deactivation and reactivation. At launch, check console status when
-  relevant (`CGSessionCopyCurrentDictionary()`, `kCGSessionOnConsoleKey`).
+  for `willSleepNotification` / `didWakeNotification`,
+  `screensDidSleepNotification` / `screensDidWakeNotification`, and
+  `sessionDidResignActiveNotification` / `sessionDidBecomeActiveNotification`.
+  At launch, check console status when relevant
+  (`CGSessionCopyCurrentDictionary()`, `kCGSessionOnConsoleKey`).
   Pause display-only work while inactive. On every transition recheck
   all pause reasons. Once clear, refresh only stale data that is still
   needed and authorized. Skip missed intervals.

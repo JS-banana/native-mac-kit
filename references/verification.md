@@ -98,10 +98,10 @@ Report which process was pictured.
 - For a panel or popover, check anchoring, shortcuts, dismissal and
   immediate reopening while data changes. Check draft retention.
 - From an open popover, try opening the main window for the first
-  time under `.accessory`, restoring it from minimized and repeating the
-  request rapidly, as applicable. Verify the right window appears once,
-  takes keyboard input and leaves the intended Dock state on close.
-  Test Spaces and Stage Manager where available.
+  time under `.accessory`, restoring it from minimized or hidden and
+  repeating the request rapidly, as applicable. Verify the right window
+  appears once, takes keyboard input and leaves the intended Dock state
+  on close. Test Spaces and Stage Manager where available.
 - Check the Dock at the user's current size when the activation policy
   calls for it. Limit captures to the relevant region, inspect for private
   neighbors and label any magnification. Distinguish actual appearances
@@ -205,11 +205,11 @@ For changed screens, by risk:
   Xcode's Accessibility Inspector audits a running window.
 - Text: long strings and a second language (String Catalog) do not clip;
   layouts survive larger text where the platform allows it.
-- Scrolling. Try a full list in a tight window with overlay and always
+- Scrolling: try a full list in a tight window with overlay and always
   visible scrollbars where available. Check keyboard and pointer access
   to the last item, especially if indicators are suppressed. Record the
   actual style. Leave system settings unchanged unless authorized.
-- Errors. Each failure the user can hit shows a message and a next step.
+- Errors: each failure the user can hit shows a message and a next step.
 
 Visual quality judgments belong to design-taste.
 
