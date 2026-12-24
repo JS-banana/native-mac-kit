@@ -120,9 +120,16 @@ The dependable way for an agent to see its UI is a mode built into the app:
   or agent). Without it, fall back to drawing the view hierarchy, which
   leaves materials blank, and say so in the report.
 - The capture works only while the window is visible: unhide the app,
-  activate it, and keep the display awake for the run.
+  activate it, and keep the display awake for the run. Note that inactive
+  or non-key windows render system controls (toggles, checkboxes,
+  selection) in macOS's muted grayscale state; record that rather than
+  mistaking it for broken tinting.
 - Include the states from the brief: empty, error, permission denied, long
-  text, large numbers, many items.
+  text, large numbers, many items, and Increase Contrast when custom
+  assets or strokes are used. For menu-bar apps, add an automated check
+  for opening the main window while a popover is shown under `.accessory`,
+  and check tight layouts with "Show scroll bars: Always" (or a mouse
+  attached) if scroll indicators are not explicitly controlled.
 
 bama's `new-mac-app` template has a complete implementation of this
 pattern (`Snapshot.swift`).
@@ -209,8 +216,9 @@ Resident apps (menu bar, widgets, helpers) are judged by what they cost
 while nobody looks at them:
 
 - Idle: CPU near zero, no timers firing more often than the data changes,
-  memory flat over an hour. Check with Activity Monitor (Energy and CPU
-  tabs) or `top -pid <pid>`.
+  memory flat over an hour, and polling suspended when occluded, asleep,
+  or locked (see [resident scheduling](windows-and-menu-bar.md#resident-power-lock-and-visibility-scheduling)).
+  Check with Activity Monitor (Energy and CPU tabs) or `top -pid <pid>`.
 - Work: the main thread stays responsive during the heaviest operation;
   record a trace with Instruments or `xctrace` (Apple's `xctrace` skill
   covers triage) before and after a performance change.
