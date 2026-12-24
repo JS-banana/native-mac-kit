@@ -45,10 +45,18 @@ after sleep, idle display cycles, and wrong popover sizes.
   changes. Keep the mark's bounds fixed. Update the button only when its
   displayed value changes. Check the [actual placement](verification.md#menu-bar-and-dock)
   alongside the user's other items.
+- If the item adapts to available space, preserve the user's choices.
+  Recheck layout on `NSApplication.didChangeScreenParametersNotification`,
+  `NSWorkspace.didActivateApplicationNotification` and changes to the
+  status window's frame, screen or occlusion state. Coalesce these
+  signals. Compare the full content width with available space, which
+  the collapsed width alone cannot tell you. Apply only changed layouts.
+  Recover without a click or new sample. Decide [refresh demand](#resident-power-lock-and-visibility-scheduling)
+  separately.
 - Left click toggles the panel; right click or Control-click may show a
   menu.
 
-**Panel**
+**Panel and Popover**
 
 - Subclass `NSPanel` with `.nonactivatingPanel` so opening it does not
   steal activation from the frontmost app; `isFloatingPanel = true`,
@@ -69,14 +77,81 @@ after sleep, idle display cycles, and wrong popover sizes.
   (`cornerRadius`, `cornerCurve = .continuous`, `masksToBounds`) with a
   clear window background.
 
+For an `NSPopover`, use `.transient` if outside interaction should
+dismiss it. Reuse the controller when preserving view state matters.
+If rebuilding on each open, save drafts separately and clear the old
+controller in `popoverDidClose(_:)` only if still closed. Set a valid
+`contentViewController` before every `show`. Showing without one raises
+an exception.
+
+An `.accessory` app has no menu bar. For shortcuts needed inside a
+panel or popover, bind them to its controls, ensure a `.nonactivatingPanel`
+can become key, and test with focus there.
+
 ## Dock Icon and Activation
 
-- A menu-bar-only app sets `LSUIElement` to `YES` in its Info.plist.
-  Test the Dock icon only in a state where the app should appear there.
-- Opening a regular window from it: `NSApp.setActivationPolicy(.regular)`,
-  activate, show the window; when the last such window closes, return to
-  `.accessory`. Without the switch, macOS may open the window behind other
-  apps.
+A menu-bar-only app can start with `LSUIElement` set to `YES`. When an
+action in a popover opens a regular window, coordinate these decisions.
+
+- **Window ownership.** Make the opening path available before the first
+  window exists. Keep an `NSWindowController` in the delegate or get
+  `openWindow` from an already mounted scene. Reuse an existing target
+  and deminiaturize it if needed.
+- **Dock policy.** If switching to `.regular`, prevent close callbacks
+  from reverting the policy during the handoff. On completion, failure
+  or cancellation, account for other windows and pending opens before
+  restoring the intended policy.
+- **Dismissal.** Use `performClose(_:)` to allow a veto. A child window
+  or nested popover can also prevent closure. Use `close()` only when
+  forced dismissal is appropriate. If opening depends on dismissal,
+  confirm closure and handle refusal without losing input.
+  `animates = false` is a hint.
+- **Activation.** Coordinate the user's request with window readiness
+  and dismissal. Use `makeKeyAndOrderFront(nil)` for the target window.
+  On macOS 14+, `NSApp.activate()` requests activation without guaranteeing
+  it. Ignore superseded requests. [Verify](verification.md#menu-bar-and-dock)
+  app activation, window visibility and keyboard focus.
+- **Spaces.** Move the window only when the task calls for it. Never
+  combine `.moveToActiveSpace` and `.canJoinAllSpaces`. Restore temporary
+  `collectionBehavior` changes once the move completes, fails or is
+  cancelled. Preserve changes owned by a newer request.
+
+## Sheets and Scroll Indicators
+
+- Use native action roles. For a conventional sheet with a bottom row,
+  group actions at the trailing edge. Check Return and Escape against
+  the intended default and cancellation behavior.
+- Respect the preferred scrollbar style and allow for a gutter.
+  `NSScroller.preferredScrollerStyle` depends on the user's setting
+  and, in automatic mode, the pointing devices. Prefer
+  `.scrollIndicators(.hidden)` (which still yields to a connected mouse
+  on macOS) over `.never`; use `.never` only with an alternative way to
+  scroll and a visible indication of more content.
+
+## Resident Power, Lock, and Visibility Scheduling
+
+Decide what needs each update. A window closing must not cancel an
+independent download, sync or reminder.
+
+- **Demand.** Combine the needs of enabled status items and visible
+  views. Keep sampling needed for continuity through temporary layout
+  collapse. Drop a view's own demand when closed or fully occluded.
+  Reassess on open and on `NSWindow.didChangeOcclusionStateNotification`
+  using `occlusionState`. Share fresh results and coalesce in-flight
+  requests within the same scope.
+- **Power and session.** Register with `NSWorkspace.shared.notificationCenter`
+  for `willSleepNotification` / `didWakeNotification`,
+  `screensDidSleepNotification` / `screensDidWakeNotification`, and
+  `sessionDidResignActiveNotification` / `sessionDidBecomeActiveNotification`.
+  At launch, check console status when relevant
+  (`CGSessionCopyCurrentDictionary()`, `kCGSessionOnConsoleKey`).
+  Pause display-only work while inactive. On every transition recheck
+  all pause reasons. Once clear, refresh only stale data that is still
+  needed and authorized. Skip missed intervals.
+- **Lock.** A screen can wake while still locked. Console status alone
+  cannot determine lock state. Treat undocumented lock signals only as
+  optional power hints, never for security or authorization. See
+  [evidence](evidence.md#windows).
 
 ## Settings Window
 

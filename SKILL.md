@@ -61,7 +61,7 @@ release depends on them.
 | A late requirement change | Impact analysis across surfaces, stored data, settings, and docs | [Existing app](references/existing-app.md#late-requirement-changes) |
 | Stored data, a schema change, a migration | | [Data](references/data.md) |
 | Calendar, Reminders, notifications, Shortcuts, extensions, other Apple frameworks | Capability check before design | [Apple capabilities](references/apple-capabilities.md) |
-| Windows, menu bar, settings, Dock behavior, materials | | [Windows and menu bar](references/windows-and-menu-bar.md) |
+| Windows, menu bar, sheets, settings, Dock behavior, sleep/lock scheduling, materials | | [Windows and menu bar](references/windows-and-menu-bar.md) |
 | Launch at login, hotkeys, preferences, Accessibility and other privacy permissions, helpers | | [System integrations](references/system-integrations.md) |
 | Desktop widgets | | [Widgets](references/widgets.md) |
 | Project system, build settings, layout, CI checks | | [Project setup](references/project-setup.md) |
