@@ -93,9 +93,15 @@ Report which process was pictured.
   be true when the application menu obscures the item. Check for overflow
   on a crowded menu bar and verify that the intended display is active.
   Reacquire the frame after a monitor or title change.
-- Check the icon alone and beside the widest realistic title. Watch unit
-  changes and neighboring items for movement. Verify popover anchoring,
-  click, focus, dismissal and reopening in the real development app.
+- Check the icon alone and with wide values and unit changes. Constrain
+  the width, then restore it. Expect automatic recovery without clicking.
+- For a panel or popover, check anchoring, shortcuts, dismissal and
+  immediate reopening while data changes. Check draft retention.
+- From an open popover, try opening the main window for the first
+  time under `.accessory`, restoring it from minimized and repeating the
+  request rapidly, as applicable. Verify the right window appears once,
+  takes keyboard input and leaves the intended Dock state on close.
+  Test Spaces and Stage Manager where available.
 - Check the Dock at the user's current size when the activation policy
   calls for it. Limit captures to the relevant region, inspect for private
   neighbors and label any magnification. Distinguish actual appearances
@@ -119,17 +125,10 @@ The dependable way for an agent to see its UI is a mode built into the app:
   Recording permission for the process that launched the app (the terminal
   or agent). Without it, fall back to drawing the view hierarchy, which
   leaves materials blank, and say so in the report.
-- The capture works only while the window is visible: unhide the app,
-  activate it, and keep the display awake for the run. Note that inactive
-  or non-key windows render system controls (toggles, checkboxes,
-  selection) in macOS's muted grayscale state; record that rather than
-  mistaking it for broken tinting.
-- Include the states from the brief: empty, error, permission denied, long
-  text, large numbers, many items, and Increase Contrast when custom
-  assets or strokes are used. For menu-bar apps, add an automated check
-  for opening the main window while a popover is shown under `.accessory`,
-  and check tight layouts with "Show scroll bars: Always" (or a mouse
-  attached) if scroll indicators are not explicitly controlled.
+- Keep the target window visible and the display awake. If controls
+  look muted, compare key and inactive states before changing tint.
+- Include empty, error, permission denied, long text, large numbers,
+  many items and increased contrast where relevant.
 
 bama's `new-mac-app` template has a complete implementation of this
 pattern (`Snapshot.swift`).
@@ -206,7 +205,11 @@ For changed screens, by risk:
   Xcode's Accessibility Inspector audits a running window.
 - Text: long strings and a second language (String Catalog) do not clip;
   layouts survive larger text where the platform allows it.
-- Errors: each failure the user can hit shows a message and a next step.
+- Scrolling. Try a full list in a tight window with overlay and always
+  visible scrollbars where available. Check keyboard and pointer access
+  to the last item, especially if indicators are suppressed. Record the
+  actual style. Leave system settings unchanged unless authorized.
+- Errors. Each failure the user can hit shows a message and a next step.
 
 Visual quality judgments belong to design-taste.
 
@@ -215,10 +218,14 @@ Visual quality judgments belong to design-taste.
 Resident apps (menu bar, widgets, helpers) are judged by what they cost
 while nobody looks at them:
 
-- Idle: CPU near zero, no timers firing more often than the data changes,
-  memory flat over an hour, and polling suspended when occluded, asleep,
-  or locked (see [resident scheduling](windows-and-menu-bar.md#resident-power-lock-and-visibility-scheduling)).
-  Check with Activity Monitor (Energy and CPU tabs) or `top -pid <pid>`.
+- Look for near-zero idle CPU and stable memory over an hour. Check
+  with Activity Monitor or `top -pid <pid>`. Investigate unnecessary
+  wakeups and account for ongoing work separately.
+- Exercise [resident scheduling](windows-and-menu-bar.md#resident-power-lock-and-visibility-scheduling)
+  with a covered window and a still-needed status item. Check sleep,
+  screen wake while locked, unlock and session return. Verify unnecessary
+  work stops, independent tasks survive and missed polls never replay
+  in a burst. Report simulated transitions separately.
 - Work: the main thread stays responsive during the heaviest operation;
   record a trace with Instruments or `xctrace` (Apple's `xctrace` skill
   covers triage) before and after a performance change.
