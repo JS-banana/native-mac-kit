@@ -97,11 +97,12 @@ Report which process was pictured.
   the width, then restore it. Expect automatic recovery without clicking.
 - For a panel or popover, check anchoring, shortcuts, dismissal and
   immediate reopening while data changes. Check draft retention.
-- From an open popover, try opening the main window for the first
-  time under `.accessory`, restoring it from minimized or hidden and
-  repeating the request rapidly, as applicable. Verify the right window
-  appears once, takes keyboard input and leaves the intended Dock state
-  on close. Test Spaces and Stage Manager where available.
+- From a popover, try a first open under `.accessory`, a hidden or
+  minimized window, rapid repeat requests and a refused dismissal when
+  applicable. Check for one target window, app activation, keyboard focus
+  and correct Dock state on close. In Spaces or Stage Manager, check
+  placement and restoration of temporary behavior after success and
+  interruption.
 - Check the Dock at the user's current size when the activation policy
   calls for it. Limit captures to the relevant region, inspect for private
   neighbors and label any magnification. Distinguish actual appearances

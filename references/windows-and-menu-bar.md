@@ -45,14 +45,13 @@ after sleep, idle display cycles, and wrong popover sizes.
   changes. Keep the mark's bounds fixed. Update the button only when its
   displayed value changes. Check the [actual placement](verification.md#menu-bar-and-dock)
   alongside the user's other items.
-- When menu bar space runs out, collapse visually without dropping the
-  user's enabled metrics or labels from configuration. Recompute layout
-  on `NSApplication.didChangeScreenParametersNotification`,
-  `NSWorkspace.didActivateApplicationNotification` (which can change
-  app-menu width), and when the status button's window moves, resizes,
-  changes screens or changes occlusion state. Avoid sticky self-collapse
-  so recovery works without a click or a fresh sample. Decide
-  [refresh demand](#resident-power-lock-and-visibility-scheduling)
+- If the item adapts to available space, preserve the user's choices.
+  Recheck layout on `NSApplication.didChangeScreenParametersNotification`,
+  `NSWorkspace.didActivateApplicationNotification` and changes to the
+  status window's frame, screen or occlusion state. Coalesce these
+  signals. Compare the full content width with available space, which
+  the collapsed width alone cannot tell you. Apply only changed layouts.
+  Recover without a click or new sample. Decide [refresh demand](#resident-power-lock-and-visibility-scheduling)
   separately.
 - Left click toggles the panel; right click or Control-click may show a
   menu.
@@ -91,32 +90,31 @@ can become key, and test with focus there.
 
 ## Dock Icon and Activation
 
-A menu-bar-only app can start with `LSUIElement` set to `YES`. For a
-user request to open a regular window from a popover, coordinate the
-handoff in the following order.
+A menu-bar-only app can start with `LSUIElement` set to `YES`. When an
+action in a popover opens a regular window, coordinate these decisions.
 
-1. Make the opening path available before the first window exists.
-   Keep an `NSWindowController` in the delegate or get `openWindow`
-   from an already mounted scene.
-2. If switching to `.regular`, prevent close callbacks from reverting
-   the policy during the handoff. Clear the guard on success, failure
-   or cancellation. Restore the intended policy when no regular
-   windows or pending opens need it.
-3. Request dismissal. Use `performClose(_:)` when the delegate may veto
-   closure (and handle a refused dismissal without losing input), or
-   `close()` to force closure. Treat `animates = false` as a hint. If
-   ordering matters, continue after confirmed closure and ignore
-   superseded requests.
-4. Reuse the target window and deminiaturize it if needed. Only move it
-   to the current Space when the task calls for it. Never combine
-   `.moveToActiveSpace` with `.canJoinAllSpaces` (AppKit raises an
-   exception). Restore any temporary `collectionBehavior` only after the
-   window lands on the active Space, not immediately on the next line.
-   Use `makeKeyAndOrderFront(nil)` and request activation. On macOS 14+,
-   `NSApp.activate()` is cooperative—requesting activation during the
-   direct click is more reliable than deferring it to a late close
-   callback when another app was active.
-   [Verify actual focus](verification.md#menu-bar-and-dock).
+- **Window ownership.** Make the opening path available before the first
+  window exists. Keep an `NSWindowController` in the delegate or get
+  `openWindow` from an already mounted scene. Reuse an existing target
+  and deminiaturize it if needed.
+- **Dock policy.** If switching to `.regular`, prevent close callbacks
+  from reverting the policy during the handoff. On completion, failure
+  or cancellation, account for other windows and pending opens before
+  restoring the intended policy.
+- **Dismissal.** Use `performClose(_:)` to allow a veto. A child window
+  or nested popover can also prevent closure. Use `close()` only when
+  forced dismissal is appropriate. If opening depends on dismissal,
+  confirm closure and handle refusal without losing input.
+  `animates = false` is a hint.
+- **Activation.** Coordinate the user's request with window readiness
+  and dismissal. Use `makeKeyAndOrderFront(nil)` for the target window.
+  On macOS 14+, `NSApp.activate()` requests activation without guaranteeing
+  it. Ignore superseded requests. [Verify](verification.md#menu-bar-and-dock)
+  app activation, window visibility and keyboard focus.
+- **Spaces.** Move the window only when the task calls for it. Never
+  combine `.moveToActiveSpace` and `.canJoinAllSpaces`. Restore temporary
+  `collectionBehavior` changes once the move completes, fails or is
+  cancelled. Preserve changes owned by a newer request.
 
 ## Sheets and Scroll Indicators
 
